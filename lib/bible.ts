@@ -1,9 +1,9 @@
-import dra from '@/assets/bibles/dra';
+import webc from '@/assets/bibles/webc';
 import { BOOKS, bookByCode } from '@/constants/books';
 
 // Add a translation: run scripts/import-vpl.mjs, then register it here.
 export const TRANSLATIONS = {
-  dra: { name: 'Douay-Rheims 1899', lang: 'en', loaders: dra },
+  webc: { name: 'World English Bible (Catholic)', lang: 'en', loaders: webc },
 };
 export type TranslationId = keyof typeof TRANSLATIONS;
 
@@ -29,13 +29,16 @@ export function refLabel(ref: string, lang: 'de' | 'en') {
 
 export async function getChapter(t: TranslationId, book: string, chapter: number): Promise<Verse[]> {
   const verses = (await loadBook(t, book))[chapter - 1] ?? [];
-  return verses.map((text, i) => ({ ref: makeRef(book, chapter, i + 1), book, chapter, verse: i + 1, text }));
+  return verses
+    .map((text, i) => ({ ref: makeRef(book, chapter, i + 1), book, chapter, verse: i + 1, text }))
+    .filter((v) => v.text); // verses this translation leaves out are stored as ""
+
 }
 
 export async function getVerse(t: TranslationId, ref: string): Promise<Verse | undefined> {
   const { book, chapter, verse } = parseRef(ref);
   const text = (await loadBook(t, book))[chapter - 1]?.[verse - 1];
-  return text === undefined ? undefined : { ref, book, chapter, verse, text };
+  return text ? { ref, book, chapter, verse, text } : undefined;
 }
 
 // Next chapter in canonical order, or undefined at the end of Revelation.
@@ -69,12 +72,12 @@ export async function search(t: TranslationId, query: string, limit = 100): Prom
   return results;
 }
 
-// Curated list; Psalms use Vulgate numbering (Douay/Allioli), e.g. Ps 22 = "The Lord ruleth me".
+// Curated list; Psalms use Hebrew numbering (WEB, Einheitsübersetzung), e.g. Ps 23 = "The Lord is my shepherd".
 const DAILY = [
-  'JOH.3.16', 'PSA.22.1', 'ROM.8.28', 'MAT.11.28', 'ISA.41.10', 'PHI.4.13', 'JER.29.11', 'MAT.6.33',
-  'PRO.3.5', 'JOH.14.6', '1CO.13.4', 'JOS.1.9', 'PSA.45.11', 'MAT.5.9', 'LUK.1.38', 'JOH.8.12',
+  'JOH.3.16', 'PSA.23.1', 'ROM.8.28', 'MAT.11.28', 'ISA.41.10', 'PHI.4.13', 'JER.29.11', 'MAT.6.33',
+  'PRO.3.5', 'JOH.14.6', '1CO.13.4', 'JOS.1.9', 'PSA.46.10', 'MAT.5.9', 'LUK.1.38', 'JOH.8.12',
   'SIR.2.1', 'WIS.3.1', 'GAL.2.20', 'EPH.2.8', 'HEB.11.1', '1JO.4.8', 'REV.21.4', 'MAT.28.20',
-  'PSA.26.1', 'LAM.3.22', 'JOH.15.5', 'MIC.6.8', 'TOB.12.8', 'LUK.6.36', 'MAT.16.18',
+  'PSA.27.1', 'LAM.3.22', 'JOH.15.5', 'MIC.6.8', 'TOB.12.8', 'LUK.6.36', 'MAT.16.18',
 ];
 export function verseOfTheDayRef(date = new Date()) {
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);

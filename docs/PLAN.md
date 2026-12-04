@@ -22,7 +22,7 @@ Entscheidungen des Users:
 - Hosting Web: Expo-Web-Export (statisch), z. B. auf Vercel oder Netlify.
 
 ## Übersetzungen
-- Start mit gemeinfreien Texten: **Allioli (DE)** und **Douay-Rheims Challoner (EN)**, beide mit Deuterokanon.
+- Englisch: **World English Bible, Catholic Edition** (gemeinfrei, modern, 73 Bücher). Deutsch: Allioli (gemeinfrei) oder EÜ 2016 – Anfragen laufen.
 - Parallel stellt der User Lizenzanfragen:
   - **Einheitsübersetzung 2016** bei der Katholischen Bibelanstalt Stuttgart
   - **RSV-2CE** bei Ignatius Press
@@ -88,4 +88,4 @@ Entscheidungen des Users:
 
 ## Offene Punkte / Risiken
 - Lizenzen für EÜ 2016 und RSV-2CE: Preis und Zusage unklar. Bis dahin altertümliche, gemeinfreie Texte.
-- Quelle für maschinenlesbare Allioli- bzw. Douay-Rheims-Dateien mit Deuterokanon muss in Phase 0 gewählt und auf Gemeinfreiheit geprüft werden.
+- Quelle für eine maschinenlesbare Allioli-Datei mit klarer Lizenz fehlt noch (Anfrage an K-Bibel.de).

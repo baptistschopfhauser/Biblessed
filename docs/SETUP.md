@@ -30,11 +30,12 @@ npx expo export -p web   # statischer Build in dist/ (z. B. für Vercel/Netlify,
 Danach die Übersetzung in `lib/bible.ts` (`TRANSLATIONS`) eintragen.
 
 ```bash
-curl -LO https://ebible.org/Scriptures/engDRA_vpl.zip && unzip engDRA_vpl.zip -d /tmp/dra
-node scripts/import-vpl.mjs dra /tmp/dra/engDRA_vpl.txt
+curl -LO https://ebible.org/Scriptures/eng-web-c_vpl.zip && unzip eng-web-c_vpl.zip -d /tmp/webc
+node scripts/import-vpl.mjs webc /tmp/webc/eng-web-c_vpl.txt
 ```
 
-Psalmen folgen der Vulgata-Zählung (wie Douay-Rheims und Allioli): Ps 22 = „Der Herr ist mein Hirte“.
+Psalmen folgen der hebräischen Zählung (wie WEB und Einheitsübersetzung): Ps 23 = „Der Herr ist mein Hirte“.
+Achtung: Allioli zählt nach der Vulgata (dort Ps 22). Wer sie importiert, muss die Psalmen umrechnen, sonst passen gespeicherte Verse nicht.
 
 ## Web auf GitHub Pages veröffentlichen
 

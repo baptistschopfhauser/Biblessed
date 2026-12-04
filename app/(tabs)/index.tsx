@@ -36,7 +36,7 @@ export default function ReadScreen() {
     <VerseFeed
       key={start}
       verses={verses}
-      initialIndex={parseRef(start).verse - 1}
+      initialIndex={Math.max(0, verses.findIndex((v) => v.verse >= parseRef(start).verse))}
       onEndReached={loadMore}
       onVisible={(v) => {
         setCurrent(v);

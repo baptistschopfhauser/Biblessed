@@ -11,20 +11,25 @@ const books = new Map();
 for (const line of fs.readFileSync(src, 'utf8').split(/\r?\n/)) {
   const m = line.match(/^(\w{3}) (\d+):(\d+) (.*)$/);
   if (!m) continue;
-  const [, code, c, v, text] = m;
+  const [, rawCode, c, v, text] = m;
+  // WEB Catholic labels Esther and Daniel with their Greek additions as ESG/DNG; we keep one code per book.
+  const code = { ESG: 'EST', DNG: 'DAN' }[rawCode] ?? rawCode;
   if (!books.has(code)) books.set(code, []);
   const chapters = books.get(code);
   (chapters[c - 1] ??= [])[v - 1] = text.trim();
 }
 
-// Self-check: 73 books, no chapter or verse gaps, no empty verses, John 3:16 present.
+// Self-check: 73 books, no missing chapters, John 3:16 present.
+// Some translations leave verses out (e.g. Sirach's longer text); those become "" so numbering stays intact, and the app skips them.
 if (books.size !== 73) throw new Error(`expected 73 books, got ${books.size}`);
+const skipped = [];
 for (const [code, chapters] of books)
-  chapters.forEach((verses, ci) => {
-    if (!verses) throw new Error(`${code} missing chapter ${ci + 1}`);
-    for (let vi = 0; vi < verses.length; vi++)
-      if (!verses[vi]) throw new Error(`${code} ${ci + 1}:${vi + 1} missing or empty`);
-  });
+  for (let ci = 0; ci < chapters.length; ci++) {
+    if (!chapters[ci]) throw new Error(`${code} missing chapter ${ci + 1}`);
+    for (let vi = 0; vi < chapters[ci].length; vi++)
+      if (!chapters[ci][vi]) (chapters[ci][vi] = ''), skipped.push(`${code} ${ci + 1}:${vi + 1}`);
+  }
+if (skipped.length > 100) throw new Error(`too many empty verses (${skipped.length}), wrong source format?`);
 if (!books.get('JOH')?.[2]?.[15]?.includes('God so loved')) throw new Error('John 3:16 check failed');
 
 const out = path.join('assets', 'bibles', id);
@@ -37,5 +42,5 @@ fs.writeFileSync(
     [...books.keys()].map((c) => `  '${c}': () => import('./${c}.json'),`).join('\n') +
     '\n} as Record<string, () => Promise<{ default: string[][] }>>;\n'
 );
-console.log(`${id}: ${books.size} books →`, out);
+console.log(`${id}: ${books.size} books →`, out, `| ${skipped.length} empty verses skipped:`, skipped.join(', '));
 console.log('chapters:', JSON.stringify(Object.fromEntries([...books].map(([c, ch]) => [c, ch.length]))));
