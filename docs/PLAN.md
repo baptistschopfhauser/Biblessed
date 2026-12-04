@@ -13,7 +13,7 @@ Entscheidungen des Users:
 - Plattform: Web-App als installierbare PWA (Android und iPhone), Play Store später optional per Bubblewrap
 - Sprachen: Deutsch (Hauptsprache) und Englisch
 - Login: Gastmodus, Google, E-Mail-Magic-Link (kein Apple, solange es kein iOS gibt)
-- Später: Freemium-Abo und KI-Studien (klar katholisch: KKK, Kirchenväter). Kommentare ebenfalls später.
+- KI-Studien: vorerst **nicht** (frühestens wenn die App fertig ist). Kommentare ebenfalls später.
 
 ## Stack
 - **Expo (React Native) mit Expo Router und TypeScript**: Eine Codebasis für Web jetzt sowie Android/iOS später, ohne Neuschreiben.
@@ -64,12 +64,11 @@ Entscheidungen des Users:
 - Updates gehen ohne Store-Review live (Push auf `main` → GitHub Pages).
 - Später optional: dieselbe PWA per Bubblewrap (Trusted Web Activity) in den Play Store.
 
-## Phase 3 – Premium und KI (später)
-- Supabase Edge Function `study`: ruft Claude auf mit katholischem System-Prompt (KKK-Bezüge, Kirchenväter, Ursprache).
-- Ergebnis wird gecacht in Tabelle `ai_studies` (verse_ref, lang, kind, content), schreibbar nur durch die Service-Role. So kostet jeder Vers nur einmal.
-- Studienarten: Deep Study, Einfach erklärt, Ursprache (SBLGNT / WLC), Verwandte Verse.
-- Abo über RevenueCat (Web: Stripe, Android: Play Billing). Edge Function prüft den Premium-Status.
-- Weitere Ideen: Tagesevangelium nach liturgischem Kalender, Heilige des Tages, Lesepläne, Widgets, Push „Vers des Tages“, Kommentare mit Melden/Blockieren.
+## Phase 3 – Ausbau (ohne KI)
+- Deutsche Übersetzung (siehe Übersetzungen) und Übersetzung im Profil umschaltbar.
+- Tagesevangelium nach liturgischem Kalender, Heilige des Tages, Lesepläne, Push „Vers des Tages“, Teilen als Bild.
+- Kommentare mit Melden/Blockieren.
+- Zurückgestellt: KI-Studien (Deep Study, Ursprache) und Premium-Abo – erst wenn die App fertig ist.
 
 ## Kritische Dateien (neu)
 - `app/(tabs)/*.tsx`, `app/_layout.tsx`
