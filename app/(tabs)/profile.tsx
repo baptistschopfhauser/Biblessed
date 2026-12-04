@@ -4,14 +4,15 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { BOOKS } from '@/constants/books';
-import { TRANSLATIONS } from '@/lib/bible';
+import { TRANSLATIONS, TranslationId } from '@/lib/bible';
 import { Lang } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
 import { signInWithEmail, signInWithGoogle, supabase } from '@/lib/supabase';
 
 export default function ProfileScreen() {
   const c = Colors[useColorScheme()];
-  const { t, lang, setLang, translation, user, progress } = useStore();
+  const { t, lang, setLang, translation, translationChoice, setTranslation, user, progress } = useStore();
+  const chapters = TRANSLATIONS[translation].chapters;
   const [email, setEmail] = useState('');
   const [existing, setExisting] = useState(false);
   const [status, setStatus] = useState<string>();
@@ -55,15 +56,20 @@ export default function ProfileScreen() {
       </View>
 
       <H c={c}>{t.translation}</H>
-      <Text style={{ color: c.text }}>{TRANSLATIONS[translation].name}</Text>
-      <Text style={{ color: c.muted }}>{t.textLanguageNote}</Text>
+      <View style={styles.gap}>
+        <Button c={c} primary={translationChoice === null} label={t.autoTranslation} onPress={() => setTranslation(null)} />
+        {(Object.keys(TRANSLATIONS) as TranslationId[]).map((id) => (
+          <Button key={id} c={c} primary={translationChoice === id} label={TRANSLATIONS[id].name} onPress={() => setTranslation(id)} />
+        ))}
+      </View>
+      <Text style={{ color: c.muted }}>{TRANSLATIONS[translation].name}: {TRANSLATIONS[translation].source}</Text>
 
       <H c={c}>{t.progress}</H>
       {BOOKS.filter((b) => progress[b.code]).map((b) => {
-        const pct = Math.round((progress[b.code].chapter / b.chapters) * 100);
+        const pct = Math.round((progress[b.code].chapter / chapters[b.code]) * 100);
         return (
           <View key={b.code} style={styles.gap}>
-            <Text style={{ color: c.text }}>{b[lang]} · {t.chapter} {progress[b.code].chapter}/{b.chapters}</Text>
+            <Text style={{ color: c.text }}>{b[lang]} · {t.chapter} {progress[b.code].chapter}/{chapters[b.code]}</Text>
             <View style={[styles.bar, { backgroundColor: c.card }]}>
               <View style={{ width: `${pct}%`, height: '100%', backgroundColor: c.tint, borderRadius: 3 }} />
             </View>

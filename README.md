@@ -6,4 +6,4 @@ Läuft als installierbare Web-App (PWA): https://baptistschopfhauser.github.io/B
 - Plan und Roadmap: [docs/PLAN.md](docs/PLAN.md)
 - Supabase einrichten und starten: [docs/SETUP.md](docs/SETUP.md)
 
-Bibeltext: World English Bible, Catholic Edition (gemeinfrei, via eBible.org).
+Bibeltexte (gemeinfrei): Allioli-Arndt 1914 (Deutsch, via Zefania XML) und World English Bible, Catholic Edition (Englisch, via eBible.org).

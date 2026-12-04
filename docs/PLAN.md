@@ -22,12 +22,13 @@ Entscheidungen des Users:
 - Hosting Web: Expo-Web-Export (statisch), z. B. auf Vercel oder Netlify.
 
 ## Übersetzungen
-- Englisch: **World English Bible, Catholic Edition** (gemeinfrei, modern, 73 Bücher). Deutsch: Allioli (gemeinfrei) oder EÜ 2016 – Anfragen laufen.
+- Englisch: **World English Bible, Catholic Edition** (gemeinfrei, modern, 73 Bücher). Deutsch: **Allioli-Arndt 1914** (gemeinfrei, via Zefania). Bibelsprache folgt der App-Sprache, im Profil einzeln wählbar.
+- Später ggf. Einheitsübersetzung 2016 (Lizenz nötig).
 - Parallel stellt der User Lizenzanfragen:
   - **Einheitsübersetzung 2016** bei der Katholischen Bibelanstalt Stuttgart
   - **RSV-2CE** bei Ignatius Press
 - Übersetzungen sind reine Datendateien und lassen sich später einfach austauschen.
-- Ein Import-Skript `scripts/import-bible.ts` wandelt die Quelldaten (OSIS/USFM/JSON) ins einheitliche Format: `{book, chapter, verse, text}`.
+- Import-Skript `scripts/import-bible.mjs` (eBible-VPL und Zefania-XML) wandelt die Quellen ins einheitliche Format um.
 
 ## Phase 0 – Setup
 1. `npx create-expo-app biblessed` mit Router-Template, Web-Target aktiv.
@@ -75,7 +76,7 @@ Entscheidungen des Users:
 - `lib/supabase.ts` – Client und Auth-Helper
 - `lib/bible.ts` – Bücher/Kapitel laden, Suche, Vers des Tages
 - `constants/books.ts`, `i18n/de.ts`, `i18n/en.ts`
-- `scripts/import-bible.ts`
+- `scripts/import-bible.mjs`
 - `supabase/migrations/0001_init.sql`
 - `docs/PLAN.md` – Kopie dieses Plans im Repo
 
@@ -88,4 +89,4 @@ Entscheidungen des Users:
 
 ## Offene Punkte / Risiken
 - Lizenzen für EÜ 2016 und RSV-2CE: Preis und Zusage unklar. Bis dahin altertümliche, gemeinfreie Texte.
-- Quelle für eine maschinenlesbare Allioli-Datei mit klarer Lizenz fehlt noch (Anfrage an K-Bibel.de).
+- Allioli-Digitalisierung (Ullinger/FJM) trägt keine ausdrückliche Lizenz; Text gemeinfrei, Quelle wird in der App genannt. Eine kurze Nachricht an den Digitalisierer wäre höflich.

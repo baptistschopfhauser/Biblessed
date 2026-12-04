@@ -1,9 +1,21 @@
-import webc from '@/assets/bibles/webc';
+import * as allioli from '@/assets/bibles/allioli';
+import * as webc from '@/assets/bibles/webc';
 import { BOOKS, bookByCode } from '@/constants/books';
 
-// Add a translation: run scripts/import-vpl.mjs, then register it here.
+// Add a translation: run scripts/import-bible.mjs, then register it here.
 export const TRANSLATIONS = {
-  webc: { name: 'World English Bible (Catholic)', lang: 'en', loaders: webc },
+  allioli: {
+    name: 'Allioli-Arndt 1914',
+    lang: 'de',
+    source: 'Gemeinfrei. Digitalisierung: Michael Ullinger und FJM (vulgata.info), via Zefania XML.',
+    ...allioli,
+  },
+  webc: {
+    name: 'World English Bible (Catholic)',
+    lang: 'en',
+    source: 'Public domain, via eBible.org.',
+    ...webc,
+  },
 };
 export type TranslationId = keyof typeof TRANSLATIONS;
 
@@ -42,16 +54,16 @@ export async function getVerse(t: TranslationId, ref: string): Promise<Verse | u
 }
 
 // Next chapter in canonical order, or undefined at the end of Revelation.
-export function nextChapter(book: string, chapter: number) {
+export function nextChapter(t: TranslationId, book: string, chapter: number) {
   const i = BOOKS.findIndex((b) => b.code === book);
-  if (chapter < BOOKS[i].chapters) return { book, chapter: chapter + 1 };
+  if (chapter < TRANSLATIONS[t].chapters[book]) return { book, chapter: chapter + 1 };
   const next = BOOKS[i + 1];
   return next && { book: next.code, chapter: 1 };
 }
 
 export async function randomVerse(t: TranslationId): Promise<Verse> {
   const b = BOOKS[Math.floor(Math.random() * BOOKS.length)];
-  const chapter = 1 + Math.floor(Math.random() * b.chapters);
+  const chapter = 1 + Math.floor(Math.random() * TRANSLATIONS[t].chapters[b.code]);
   const verses = await getChapter(t, b.code, chapter);
   return verses[Math.floor(Math.random() * verses.length)];
 }
@@ -75,7 +87,7 @@ export async function search(t: TranslationId, query: string, limit = 100): Prom
 // Curated list; Psalms use Hebrew numbering (WEB, Einheitsübersetzung), e.g. Ps 23 = "The Lord is my shepherd".
 const DAILY = [
   'JOH.3.16', 'PSA.23.1', 'ROM.8.28', 'MAT.11.28', 'ISA.41.10', 'PHI.4.13', 'JER.29.11', 'MAT.6.33',
-  'PRO.3.5', 'JOH.14.6', '1CO.13.4', 'JOS.1.9', 'PSA.46.10', 'MAT.5.9', 'LUK.1.38', 'JOH.8.12',
+  'PRO.3.5', 'JOH.14.6', '1CO.13.4', 'JOS.1.9', 'PSA.119.105', 'MAT.5.9', 'LUK.1.38', 'JOH.8.12',
   'SIR.2.1', 'WIS.3.1', 'GAL.2.20', 'EPH.2.8', 'HEB.11.1', '1JO.4.8', 'REV.21.4', 'MAT.28.20',
   'PSA.27.1', 'LAM.3.22', 'JOH.15.5', 'MIC.6.8', 'TOB.12.8', 'LUK.6.36', 'MAT.16.18',
 ];

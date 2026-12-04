@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User } from '@supabase/supabase-js';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
-import { TranslationId } from '@/lib/bible';
+import { TRANSLATIONS, TranslationId } from '@/lib/bible';
 import { deviceLang, Lang, STRINGS } from '@/lib/i18n';
 import { ensureSession, supabase } from '@/lib/supabase';
 
@@ -14,6 +14,8 @@ type Store = {
   t: (typeof STRINGS)['de'];
   setLang: (l: Lang) => void;
   translation: TranslationId;
+  translationChoice: TranslationId | null; // null = follow the app language
+  setTranslation: (t: TranslationId | null) => void;
   user: User | null;
   marks: Set<string>; // "kind:ref"
   toggleMark: (kind: MarkKind, ref: string) => void;
@@ -42,10 +44,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [marks, setMarks] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<Progress>({});
   const [resumeRef, setResumeRef] = useState<string>();
+  const [translationChoice, setTranslationChoice] = useState<TranslationId | null>(null);
+  const translation = translationChoice ?? (lang === 'de' ? 'allioli' : 'webc');
 
   // Load settings, session and the user's data. Without Supabase everything lives in AsyncStorage.
   useEffect(() => {
     local.get<Lang | null>('lang', null).then((l) => l && setLangState(l));
+    local.get<TranslationId | null>('translation', null).then((t) => t && t in TRANSLATIONS && setTranslationChoice(t));
     if (!supabase) {
       local.get<string[]>('marks', []).then((m) => setMarks(new Set(m)));
       local.get<Progress>('progress', {}).then((p) => {
@@ -80,6 +85,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     local.set('lang', l);
   };
+  const setTranslation = (t: TranslationId | null) => {
+    setTranslationChoice(t);
+    local.set('translation', t);
+  };
 
   const toggleMark = useCallback((kind: MarkKind, ref: string) => {
     const key = `${kind}:${ref}`;
@@ -109,7 +118,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ lang, t: STRINGS[lang], setLang, translation: 'webc', user, marks, toggleMark, progress, saveProgress, resumeRef }}>
+      value={{ lang, t: STRINGS[lang], setLang, translation, translationChoice, setTranslation, user, marks, toggleMark, progress, saveProgress, resumeRef }}>
       {children}
     </Ctx.Provider>
   );
