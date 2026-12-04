@@ -22,7 +22,8 @@ export async function ensureSession() {
   return anon.user;
 }
 
-const redirectTo = Platform.OS === 'web' ? globalThis.location?.origin : undefined;
+// Back to the app root after login, including the GitHub Pages sub-path (/Biblessed).
+const redirectTo = Platform.OS === 'web' ? `${globalThis.location?.origin}${process.env.EXPO_BASE_URL ?? ''}/` : undefined;
 
 // Guest → permanent account keeps the same user id, so nothing is lost.
 // shortcut: Google login only redirects on web; native needs expo-web-browser + deep link (Phase 2 Android).
