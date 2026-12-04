@@ -1,0 +1,116 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { User } from '@supabase/supabase-js';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+
+import { TranslationId } from '@/lib/bible';
+import { deviceLang, Lang, STRINGS } from '@/lib/i18n';
+import { ensureSession, supabase } from '@/lib/supabase';
+
+export type MarkKind = 'like' | 'bookmark';
+type Progress = Record<string, { chapter: number; verse: number; updated_at: string }>;
+
+type Store = {
+  lang: Lang;
+  t: (typeof STRINGS)['de'];
+  setLang: (l: Lang) => void;
+  translation: TranslationId;
+  user: User | null;
+  marks: Set<string>; // "kind:ref"
+  toggleMark: (kind: MarkKind, ref: string) => void;
+  progress: Progress;
+  saveProgress: (book: string, chapter: number, verse: number) => void;
+  resumeRef?: string; // where reading resumes; undefined until progress is loaded
+};
+
+const Ctx = createContext<Store>(null!);
+export const useStore = () => useContext(Ctx);
+
+const local = {
+  get: async <T,>(k: string, fallback: T): Promise<T> => JSON.parse((await AsyncStorage.getItem(k)) ?? 'null') ?? fallback,
+  set: (k: string, v: unknown) => AsyncStorage.setItem(k, JSON.stringify(v)),
+};
+
+const START = 'GEN.1.1';
+const lastRef = (p: Progress) => {
+  const last = Object.entries(p).sort((a, b) => b[1].updated_at.localeCompare(a[1].updated_at))[0];
+  return last ? `${last[0]}.${last[1].chapter}.${last[1].verse}` : START;
+};
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(deviceLang());
+  const [user, setUser] = useState<User | null>(null);
+  const [marks, setMarks] = useState<Set<string>>(new Set());
+  const [progress, setProgress] = useState<Progress>({});
+  const [resumeRef, setResumeRef] = useState<string>();
+
+  // Load settings, session and the user's data. Without Supabase everything lives in AsyncStorage.
+  useEffect(() => {
+    local.get<Lang | null>('lang', null).then((l) => l && setLangState(l));
+    if (!supabase) {
+      local.get<string[]>('marks', []).then((m) => setMarks(new Set(m)));
+      local.get<Progress>('progress', {}).then((p) => {
+        setProgress(p);
+        setResumeRef(lastRef(p));
+      });
+      return;
+    }
+    ensureSession().then(setUser).catch((e) => {
+      console.error(e);
+      setResumeRef(START);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !user) return;
+    supabase.from('verse_marks').select('kind, verse_ref').then(({ data, error }) => {
+      if (error) return console.error(error);
+      setMarks(new Set(data.map((m) => `${m.kind}:${m.verse_ref}`)));
+    });
+    supabase.from('reading_progress').select('book, chapter, verse, updated_at').then(({ data, error }) => {
+      if (error) return console.error(error), setResumeRef(START);
+      const p: Progress = Object.fromEntries(data.map(({ book, ...row }) => [book, row]));
+      setProgress(p);
+      setResumeRef(lastRef(p));
+    });
+  }, [user?.id]);
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    local.set('lang', l);
+  };
+
+  const toggleMark = useCallback((kind: MarkKind, ref: string) => {
+    const key = `${kind}:${ref}`;
+    const on = !marks.has(key);
+    const next = new Set(marks);
+    on ? next.add(key) : next.delete(key);
+    setMarks(next);
+    if (!supabase) return void local.set('marks', [...next]);
+    if (!user) return;
+    const q = on
+      ? supabase.from('verse_marks').upsert({ user_id: user.id, verse_ref: ref, kind })
+      : supabase.from('verse_marks').delete().match({ user_id: user.id, verse_ref: ref, kind });
+    q.then(({ error }) => error && console.error(error));
+  }, [marks, user]);
+
+  const saveProgress = useCallback((book: string, chapter: number, verse: number) => {
+    const row = { chapter, verse, updated_at: new Date().toISOString() };
+    setProgress((prev) => {
+      const next = { ...prev, [book]: row };
+      if (!supabase) local.set('progress', next);
+      return next;
+    });
+    if (supabase && user)
+      supabase.from('reading_progress').upsert({ user_id: user.id, book, ...row })
+        .then(({ error }) => error && console.error(error));
+  }, [user]);
+
+  return (
+    <Ctx.Provider
+      value={{ lang, t: STRINGS[lang], setLang, translation: 'dra', user, marks, toggleMark, progress, saveProgress, resumeRef }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
