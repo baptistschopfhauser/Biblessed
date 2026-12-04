@@ -27,7 +27,7 @@ export default function ReadScreen() {
 
   const loadMore = () => {
     const last = verses[verses.length - 1];
-    const next = last && nextChapter(last.book, last.chapter);
+    const next = last && nextChapter(translation, last.book, last.chapter);
     if (next) getChapter(translation, next.book, next.chapter).then((more) => setVerses((v) => [...v, ...more]));
   };
 

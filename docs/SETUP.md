@@ -26,16 +26,22 @@ npx expo export -p web   # statischer Build in dist/ (z. B. für Vercel/Netlify,
 
 ## Bibeltexte
 
-`scripts/import-vpl.mjs` wandelt eine eBible.org-VPL-Datei in `assets/bibles/<id>/` um und prüft dabei 73 Bücher, Lücken und Joh 3,16.
+`scripts/import-bible.mjs` wandelt eine Quelldatei in `assets/bibles/<id>/` um und prüft dabei 73 Bücher, fehlende Kapitel und Joh 3,16.
 Danach die Übersetzung in `lib/bible.ts` (`TRANSLATIONS`) eintragen.
 
 ```bash
+# Englisch: World English Bible, Catholic Edition (eBible.org, VPL)
 curl -LO https://ebible.org/Scriptures/eng-web-c_vpl.zip && unzip eng-web-c_vpl.zip -d /tmp/webc
-node scripts/import-vpl.mjs webc /tmp/webc/eng-web-c_vpl.txt
+node scripts/import-bible.mjs webc /tmp/webc/eng-web-c_vpl.txt
+
+# Deutsch: Allioli-Arndt 1914 (Zefania XML, sourceforge.net/projects/zefania-sharp → Bibles/GER/Allioli-Vulgata,
+# Datei SF_2020-02-04_DEU_ALLIOLI_ARNDT_1914_NUR_BIBELTEXT_ALTE_PSALMENNR_DEUTSCH.zip)
+node scripts/import-bible.mjs allioli /tmp/allioli/SF_2020-02-04_DEU_ALLIOLI_ARNDT_1914_NUR_BIBELTEXT_ALTE_PSALMENNR_DEUTSCH.xml \
+  --vulgate-psalms --check "so sehr hat Gott die Welt geliebt"
 ```
 
-Psalmen folgen der hebräischen Zählung (wie WEB und Einheitsübersetzung): Ps 23 = „Der Herr ist mein Hirte“.
-Achtung: Allioli zählt nach der Vulgata (dort Ps 22). Wer sie importiert, muss die Psalmen umrechnen, sonst passen gespeicherte Verse nicht.
+Psalmen folgen überall der hebräischen Zählung (wie WEB und Einheitsübersetzung): Ps 23 = „Der Herr ist mein Hirte“.
+`--vulgate-psalms` rechnet Quellen mit Vulgata-Zählung (Allioli) um. Verse, die eine Übersetzung auslässt, werden übersprungen.
 
 ## Web auf GitHub Pages veröffentlichen
 

@@ -5,12 +5,13 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { BOOKS } from '@/constants/books';
+import { TRANSLATIONS } from '@/lib/bible';
 import { useStore } from '@/lib/store';
 
 // Book list; tapping a book reveals its chapters, tapping a chapter opens it in the feed.
 export default function BooksScreen() {
   const c = Colors[useColorScheme()];
-  const { lang } = useStore();
+  const { lang, translation } = useStore();
   const [open, setOpen] = useState<string>();
 
   return (
@@ -26,7 +27,7 @@ export default function BooksScreen() {
           </Pressable>
           {open === b.code && (
             <View style={styles.grid}>
-              {Array.from({ length: b.chapters }, (_, i) => (
+              {Array.from({ length: TRANSLATIONS[translation].chapters[b.code] }, (_, i) => (
                 <Pressable key={i} accessibilityRole="button"
                   onPress={() => {
                     router.back();
