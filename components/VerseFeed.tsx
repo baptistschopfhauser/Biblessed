@@ -5,6 +5,7 @@ import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View } from 're
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { refLabel, Verse } from '@/lib/bible';
+import { shareVerseImage } from '@/lib/shareImage';
 import { MarkKind, useStore } from '@/lib/store';
 
 type Props = {
@@ -55,9 +56,8 @@ function VerseCard({ verse, height, badge }: { verse: Verse; height: number; bad
   const { lang, marks, toggleMark } = useStore();
   const label = refLabel(verse.ref, lang);
   const share = () => {
-    const message = `„${verse.text}“ – ${label}`;
-    if (Platform.OS === 'web' && !navigator.share) return navigator.clipboard?.writeText(message);
-    Share.share({ message });
+    if (Platform.OS === 'web') return shareVerseImage(verse.text, label, lang, `Biblessed-${verse.ref}`).catch(console.error);
+    Share.share({ message: `${lang === 'de' ? `„${verse.text}“` : `“${verse.text}”`} – ${label}` });
   };
 
   return (
