@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Die katholische Bibel Vers für Vers – zum Scrollen statt Doomscrolling." />
+    <meta name="theme-color" content="#FBF7EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E1117" media="(prefers-color-scheme: dark)" />
+    <!-- Relative paths so the app works under the GitHub Pages sub-path (/Biblessed/). -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; background-color: #FBF7EF; }
+      @media (prefers-color-scheme: dark) { body { background-color: #0E1117; } }
+      #root { display: flex; height: 100%; flex: 1; }
+    </style>
+  </head>
+  <body>
+    <noscript>Bitte JavaScript aktivieren, um Biblessed zu nutzen.</noscript>
+    <div id="root"></div>
+    <script>
+      // Files loaded before the service worker took control are handed to it, so the first visit already works offline.
+      if ('serviceWorker' in navigator)
+        addEventListener('load', () =>
+          navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) =>
+            reg.active.postMessage(performance.getEntriesByType('resource').map((r) => r.name))));
+    </script>
+  </body>
+</html>

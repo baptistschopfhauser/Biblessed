@@ -10,7 +10,7 @@ Ziel: eine eigene App nach dem Prinzip von „Scroll The Bible“ (Bibel Vers f�
 Das Repo ist leer (README, LICENSE). Supabase ist noch nicht angelegt.
 
 Entscheidungen des Users:
-- Plattform: zuerst eine Web-App, danach Android (iOS später möglich)
+- Plattform: Web-App als installierbare PWA (Android und iPhone), Play Store später optional per Bubblewrap
 - Sprachen: Deutsch (Hauptsprache) und Englisch
 - Login: Gastmodus, Google, E-Mail-Magic-Link (kein Apple, solange es kein iOS gibt)
 - Später: Freemium-Abo und KI-Studien (klar katholisch: KKK, Kirchenväter). Kommentare ebenfalls später.
@@ -58,10 +58,11 @@ Entscheidungen des Users:
 
 `verse_ref` als String `"JHN.3.16"` (OSIS-Kürzel), unabhängig von der Übersetzung.
 
-## Phase 2 – Android
-- `eas build -p android`. Gleicher Code; nativ statt Web Share die `expo-sharing`-API.
-- Google-Login nativ einrichten (Redirect-URI).
-- Play-Store-Eintrag mit eigenen Screenshots.
+## Phase 2 – PWA statt APK (entschieden)
+- Installierbar über den Browser („Zum Startbildschirm“), auf Android und iPhone: `public/manifest.json`, Icons, `public/index.html`.
+- Offline: `public/sw.js` speichert App und gelesene Bücher. Zufallsverse aus noch nie geöffneten Büchern brauchen Netz.
+- Updates gehen ohne Store-Review live (Push auf `main` → GitHub Pages).
+- Später optional: dieselbe PWA per Bubblewrap (Trusted Web Activity) in den Play Store.
 
 ## Phase 3 – Premium und KI (später)
 - Supabase Edge Function `study`: ruft Claude auf mit katholischem System-Prompt (KKK-Bezüge, Kirchenväter, Ursprache).
