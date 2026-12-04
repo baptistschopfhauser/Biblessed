@@ -1,6 +1,7 @@
 import * as allioli from '@/assets/bibles/allioli';
 import * as webc from '@/assets/bibles/webc';
 import { BOOKS, bookByCode } from '@/constants/books';
+import DAILY from '@/constants/daily.json';
 
 // Add a translation: run scripts/import-bible.mjs, then register it here.
 export const TRANSLATIONS = {
@@ -84,13 +85,8 @@ export async function search(t: TranslationId, query: string, limit = 100): Prom
   return results;
 }
 
-// Curated list; Psalms use Hebrew numbering (WEB, Einheitsübersetzung), e.g. Ps 23 = "The Lord is my shepherd".
-const DAILY = [
-  'JOH.3.16', 'PSA.23.1', 'ROM.8.28', 'MAT.11.28', 'ISA.41.10', 'PHI.4.13', 'JER.29.11', 'MAT.6.33',
-  'PRO.3.5', 'JOH.14.6', '1CO.13.4', 'JOS.1.9', 'PSA.119.105', 'MAT.5.9', 'LUK.1.38', 'JOH.8.12',
-  'SIR.2.1', 'WIS.3.1', 'GAL.2.20', 'EPH.2.8', 'HEB.11.1', '1JO.4.8', 'REV.21.4', 'MAT.28.20',
-  'PSA.27.1', 'LAM.3.22', 'JOH.15.5', 'MIC.6.8', 'TOB.12.8', 'LUK.6.36', 'MAT.16.18',
-];
+// Curated list in constants/daily.json (shared with scripts/send-daily-verse.mjs).
+// Psalms use Hebrew numbering (WEB, Einheitsübersetzung), e.g. Ps 23 = "The Lord is my shepherd".
 export function verseOfTheDayRef(date = new Date()) {
   const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
   return DAILY[day % DAILY.length];
