@@ -109,7 +109,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ lang, t: STRINGS[lang], setLang, translation: 'dra', user, marks, toggleMark, progress, saveProgress, resumeRef }}>
+      value={{ lang, t: STRINGS[lang], setLang, translation: 'webc', user, marks, toggleMark, progress, saveProgress, resumeRef }}>
       {children}
     </Ctx.Provider>
   );

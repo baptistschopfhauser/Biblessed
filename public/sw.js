@@ -1,8 +1,8 @@
 // Biblessed service worker: the app works offline after the first visit.
-// Pages: network first (so updates arrive), cache as fallback.
 // Hashed bundles under _expo/static (incl. each Bible book): cache first, they never change.
+// Everything else (page, manifest, icons): network first so updates arrive, cache as offline fallback.
 // shortcut: a book is offline only after it was opened once; precache all books if full offline reading is needed.
-const CACHE = 'biblessed-v1';
+const CACHE = 'biblessed-v2';
 const base = new URL('./', self.location).pathname;
 
 self.addEventListener('install', (e) => {
@@ -26,14 +26,19 @@ self.addEventListener('fetch', (e) => {
   // Only our own GET requests; Supabase and Google go straight to the network.
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  if (e.request.mode === 'navigate') {
+  if (!url.pathname.includes('/_expo/static/')) {
+    // Every page route is the same SPA shell, so pages share one cache entry.
+    const key = e.request.mode === 'navigate' ? base : e.request;
     e.respondWith(
       fetch(e.request)
         .then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(base, res.clone()));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(key, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(base))
+        .catch(() => caches.match(key))
     );
     return;
   }

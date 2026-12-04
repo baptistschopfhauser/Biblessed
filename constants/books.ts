@@ -1,4 +1,4 @@
-// Catholic canon (73 books) in Vulgate/Douay order. Codes match the eBible VPL source files.
+// Catholic canon (73 books) in canonical Catholic order. Codes match the eBible VPL source files.
 export type Book = { code: string; de: string; en: string; chapters: number };
 
 export const BOOKS: Book[] = [
@@ -20,7 +20,7 @@ export const BOOKS: Book[] = [
   { code: 'NEH', de: 'Nehemia', en: 'Nehemiah', chapters: 13 },
   { code: 'TOB', de: 'Tobit', en: 'Tobit', chapters: 14 },
   { code: 'JDT', de: 'Judit', en: 'Judith', chapters: 16 },
-  { code: 'EST', de: 'Ester', en: 'Esther', chapters: 16 },
+  { code: 'EST', de: 'Ester', en: 'Esther', chapters: 10 },
   { code: '1MA', de: '1 Makkabäer', en: '1 Maccabees', chapters: 16 },
   { code: '2MA', de: '2 Makkabäer', en: '2 Maccabees', chapters: 15 },
   { code: 'JOB', de: 'Ijob', en: 'Job', chapters: 42 },
