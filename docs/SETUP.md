@@ -52,3 +52,18 @@ Adresse: https://baptistschopfhauser.github.io/Biblessed/ (Unterpfad in `app.jso
 3. Jeder Push auf `main` baut und veröffentlicht automatisch (`.github/workflows/deploy-web.yml`). Manuell: Actions → „Deploy web to GitHub Pages“ → Run workflow.
 4. Google Cloud → OAuth-Client → Authorized JavaScript origins: `https://baptistschopfhauser.github.io` (ohne Pfad).
 5. Supabase → Authentication → URL Configuration: Site URL `https://baptistschopfhauser.github.io/Biblessed/`, Redirect URLs zusätzlich `http://localhost:8081/`.
+
+## Vers des Tages als Push
+
+Ablauf: Nutzer schaltet im Profil die Benachrichtigung ein → Abo landet in `push_subscriptions`.
+`.github/workflows/daily-verse.yml` läuft stündlich und schickt jedem Abo ab 8 Uhr Ortszeit einmal pro Tag den Vers (`scripts/send-daily-verse.mjs`).
+Android: in Chrome auch ohne Installation. iPhone: nur wenn Biblessed zum Home-Bildschirm hinzugefügt wurde (iOS 16.4+).
+
+Einmalig einrichten:
+1. Supabase → SQL Editor: `supabase/migrations/0002_push.sql` ausführen.
+2. GitHub → Settings → Secrets and variables → Actions
+   - **Variables:** `EXPO_PUBLIC_VAPID_PUBLIC_KEY` = öffentlicher VAPID-Schlüssel (darf öffentlich sein).
+   - **Secrets:** `VAPID_PRIVATE_KEY` = privater VAPID-Schlüssel; `SUPABASE_SECRET_KEY` = Supabase Secret key (`sb_secret_…`).
+3. Neues Schlüsselpaar erzeugen (falls nötig): `npx web-push generate-vapid-keys`. Danach müssen alle Nutzer die Benachrichtigung neu aktivieren.
+
+Testen: Actions → „Daily verse push“ → Run workflow. Lokal: `node scripts/send-daily-verse.mjs --self-test`.

@@ -1,0 +1,28 @@
+name: Daily verse push
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly; each subscriber gets one push per day from 8:00 local time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-verse
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts web-push@3
+      - run: node scripts/send-daily-verse.mjs
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.EXPO_PUBLIC_VAPID_PUBLIC_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

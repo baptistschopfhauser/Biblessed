@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
@@ -6,6 +6,7 @@ import Colors from '@/constants/Colors';
 import { BOOKS } from '@/constants/books';
 import { TRANSLATIONS, TranslationId } from '@/lib/bible';
 import { Lang } from '@/lib/i18n';
+import { disablePush, enablePush, pushState, PushState, syncPush } from '@/lib/push';
 import { useStore } from '@/lib/store';
 import { signInWithEmail, signInWithGoogle, supabase } from '@/lib/supabase';
 
@@ -22,6 +23,20 @@ export default function ProfileScreen() {
 
   const run = (fn: () => Promise<unknown>, done?: string) =>
     fn().then(() => setStatus(done), (e: Error) => setStatus(`${t.error}: ${e.message}`));
+
+  const [push, setPush] = useState<PushState>('unsupported');
+  const [pushError, setPushError] = useState<string>();
+  useEffect(() => {
+    pushState().then(setPush, () => setPush('unsupported'));
+  }, []);
+  useEffect(() => {
+    if (push === 'on') syncPush(lang, translation).catch(console.error);
+  }, [push, lang, translation]);
+  const togglePush = () => {
+    setPushError(undefined);
+    (push === 'on' ? disablePush() : enablePush(user!.id, lang, translation))
+      .then(setPush, (e: Error) => setPushError(`${t.error}: ${e.message}`));
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.wrap}>
@@ -47,6 +62,19 @@ export default function ProfileScreen() {
         </View>
       )}
       {status && <Text style={{ color: c.muted }}>{status}</Text>}
+
+      {push !== 'unsupported' && user && (
+        <>
+          <H c={c}>{t.dailyPush}</H>
+          <Text style={{ color: c.muted }}>
+            {push === 'ios-install' ? t.pushIosInstall : push === 'denied' ? t.pushDenied : push === 'on' ? t.pushOn : t.pushOff}
+          </Text>
+          {(push === 'on' || push === 'off') && (
+            <Button c={c} primary={push === 'off'} label={push === 'on' ? t.pushDisable : t.pushEnable} onPress={togglePush} />
+          )}
+          {pushError && <Text style={{ color: c.muted }}>{pushError}</Text>}
+        </>
+      )}
 
       <H c={c}>{t.language}</H>
       <View style={styles.row}>
