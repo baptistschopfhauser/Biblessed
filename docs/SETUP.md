@@ -35,3 +35,13 @@ node scripts/import-vpl.mjs dra /tmp/dra/engDRA_vpl.txt
 ```
 
 Psalmen folgen der Vulgata-Zählung (wie Douay-Rheims und Allioli): Ps 22 = „Der Herr ist mein Hirte“.
+
+## Web auf GitHub Pages veröffentlichen
+
+Adresse: https://baptistschopfhauser.github.io/Biblessed/ (Unterpfad in `app.json` → `experiments.baseUrl`).
+
+1. GitHub → Repo → **Settings → Pages** → Source: **GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → Variables**: `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_ANON_KEY` anlegen (Variablen, keine Secrets: beide stehen ohnehin im ausgelieferten JavaScript).
+3. Jeder Push auf `main` baut und veröffentlicht automatisch (`.github/workflows/deploy-web.yml`). Manuell: Actions → „Deploy web to GitHub Pages“ → Run workflow.
+4. Google Cloud → OAuth-Client → Authorized JavaScript origins: `https://baptistschopfhauser.github.io` (ohne Pfad).
+5. Supabase → Authentication → URL Configuration: Site URL `https://baptistschopfhauser.github.io/Biblessed/`, Redirect URLs zusätzlich `http://localhost:8081/`.
