@@ -9,7 +9,7 @@
 Statt endlos durch Social Media zu wischen, wischst du durch die Heilige Schrift:
 alle 73 Bücher inklusive der deuterokanonischen, auf Deutsch und Englisch.
 
-[**→ App öffnen**](https://baptistschopfhauser.github.io/Biblessed/)
+[**App öffnen**](https://baptistschopfhauser.github.io/Biblessed/)
 
 ![PWA](https://img.shields.io/badge/PWA-installierbar-D9A84E?style=flat-square)
 ![Expo](https://img.shields.io/badge/Expo-SDK_58-0E1117?style=flat-square&logo=expo)
@@ -99,13 +99,10 @@ Alles zu Supabase, GitHub Pages und Push: **[docs/SETUP.md](docs/SETUP.md)**
 - [x] Lesepläne
 - [x] Heilige des Tages
 - [ ] Android-App im Play Store
+- [ ] IOS-App im App Store
 
 Mehr dazu in **[docs/PLAN.md](docs/PLAN.md)**.
 
 ## 📄 Lizenz
 
 Code: [MIT](LICENSE). Die Bibeltexte sind gemeinfrei (siehe oben).
-
-<div align="center">
-<sub>Mit ❤️ und 🙏 gemacht.</sub>
-</div>
