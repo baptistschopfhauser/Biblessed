@@ -35,9 +35,12 @@ export default function ProfileScreen() {
   useEffect(() => {
     if (push === 'on') syncPush(lang, translation).catch(console.error);
   }, [push, lang, translation]);
-  const togglePush = () => {
+  const togglePush = async () => {
     setPushError(undefined);
-    (push === 'on' ? disablePush() : enablePush(user!.id, lang, translation))
+    // The user may have allowed notifications in the site settings since this screen opened.
+    const now = push === 'denied' ? await pushState() : push;
+    if (now === 'denied') return setPush(now);
+    (now === 'on' ? disablePush() : enablePush(user!.id, lang, translation))
       .then(setPush, (e: Error) => setPushError(`${t.error}: ${e.message}`));
   };
 
@@ -149,7 +152,7 @@ function Toggle({ c, on, disabled, onPress, label }: { c: C; on: boolean; disabl
     Animated.spring(x, { toValue: on ? 1 : 0, useNativeDriver: false, bounciness: 6, speed: 18 }).start();
   }, [on, x]);
   return (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityLabel={label}
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityLabel={label}
       aria-checked={on} aria-disabled={disabled} hitSlop={8} style={{ opacity: disabled ? 0.4 : 1 }}>
       <Animated.View style={[styles.track, {
         backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: [c.background, c.tint] }),
