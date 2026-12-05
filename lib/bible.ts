@@ -62,6 +62,13 @@ export function nextChapter(t: TranslationId, book: string, chapter: number) {
   return next && { book: next.code, chapter: 1 };
 }
 
+// Previous chapter in canonical order, or undefined at Genesis 1.
+export function prevChapter(t: TranslationId, book: string, chapter: number) {
+  if (chapter > 1) return { book, chapter: chapter - 1 };
+  const prev = BOOKS[BOOKS.findIndex((b) => b.code === book) - 1];
+  return prev && { book: prev.code, chapter: TRANSLATIONS[t].chapters[prev.code] };
+}
+
 export async function randomVerse(t: TranslationId): Promise<Verse> {
   const b = BOOKS[Math.floor(Math.random() * BOOKS.length)];
   const chapter = 1 + Math.floor(Math.random() * TRANSLATIONS[t].chapters[b.code]);
