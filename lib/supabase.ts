@@ -22,8 +22,16 @@ export async function ensureSession() {
   return anon.user;
 }
 
-// Back to the app root after login, including the GitHub Pages sub-path (/Biblessed).
-const redirectTo = Platform.OS === 'web' ? `${globalThis.location?.origin}${process.env.EXPO_BASE_URL ?? ''}/` : undefined;
+// Back to the profile after login, including the GitHub Pages sub-path (/Biblessed).
+// Supabase only honours it if it matches a Redirect URL (…/Biblessed/**); otherwise it falls back to the Site URL.
+const redirectTo = Platform.OS === 'web' ? `${globalThis.location?.origin}${process.env.EXPO_BASE_URL ?? ''}/profile` : undefined;
+
+// A failed OAuth login comes back as ?error_description=… or #error_description=… in the redirect URL.
+export function loginErrorFromUrl() {
+  if (Platform.OS !== 'web') return;
+  const { search, hash } = globalThis.location;
+  return new URLSearchParams(search).get('error_description') ?? new URLSearchParams(hash.slice(1)).get('error_description') ?? undefined;
+}
 
 // Guest → permanent account keeps the same user id, so nothing is lost.
 // shortcut: Google login only redirects on web; native needs expo-web-browser + deep link (Phase 2 Android).

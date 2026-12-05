@@ -9,7 +9,7 @@ import { TRANSLATIONS, TranslationId } from '@/lib/bible';
 import { Lang } from '@/lib/i18n';
 import { disablePush, enablePush, pushState, PushState, syncPush } from '@/lib/push';
 import { useStore } from '@/lib/store';
-import { signInWithEmail, signInWithGoogle, supabase } from '@/lib/supabase';
+import { loginErrorFromUrl, signInWithEmail, signInWithGoogle, supabase } from '@/lib/supabase';
 
 type C = (typeof Colors)['light'];
 
@@ -19,7 +19,10 @@ export default function ProfileScreen() {
   const chapters = TRANSLATIONS[translation].chapters;
   const [email, setEmail] = useState('');
   const [existing, setExisting] = useState(false);
-  const [status, setStatus] = useState<string>();
+  const [status, setStatus] = useState<string | undefined>(() => {
+    const e = loginErrorFromUrl();
+    return e && `${t.error}: ${e}`;
+  });
   const guest = !user || !!user.is_anonymous;
   // Guests link their account (same user id); "existing account" signs in fresh instead.
   const link = guest && !existing;
