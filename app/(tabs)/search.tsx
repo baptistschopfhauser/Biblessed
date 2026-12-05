@@ -11,18 +11,20 @@ export default function SearchScreen() {
   const c = Colors[useColorScheme()];
   const { t, translation } = useStore();
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<Verse[]>();
+  // Results are tagged with the query they belong to, so a stale "no results" never shows while searching.
+  const [found, setFound] = useState<{ query: string; results: Verse[] }>();
 
   useEffect(() => {
     let alive = true;
-    const id = setTimeout(() => search(translation, query).then((r) => alive && setResults(r)), 300);
+    const id = setTimeout(() => search(translation, query).then((results) => alive && setFound({ query, results })), 300);
     return () => {
       alive = false;
       clearTimeout(id);
     };
   }, [query, translation]);
 
-  const hint = query.trim().length < 3 ? t.searchHint : results?.length === 0 ? t.noResults : undefined;
+  const results = found?.query === query ? found.results : undefined;
+  const hint = !query.trim() ? t.searchHint : !results ? t.searching : results.length === 0 ? t.noResults : undefined;
   return (
     <View style={styles.wrap}>
       <TextInput
