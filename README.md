@@ -18,7 +18,7 @@ alle 73 Bücher inklusive der deuterokanonischen, auf Deutsch und Englisch.
 
 <br />
 
-<img src="docs/screenshots.png" alt="Lesen, Entdecken, Suche und Profil" />
+<img src="docs/screenshots.png" alt="Lesen, Heute, Suche und Profil" />
 
 </div>
 
@@ -29,6 +29,9 @@ alle 73 Bücher inklusive der deuterokanonischen, auf Deutsch und Englisch.
 | | |
 |---|---|
 | 📖 **Vers für Vers lesen** | Ein Vers pro Bildschirm, nach oben wischen für den nächsten. Die App merkt sich, wo du warst. |
+| ⛪ **Tagesevangelium** | Das Evangelium der heutigen Messe nach dem liturgischen Kalender, mit Lesejahr und liturgischer Farbe. |
+| 😇 **Heilige des Tages** | Gedenktage, Feste und Hochfeste aus dem allgemeinen römischen Kalender. |
+| 📅 **Lesepläne** | Bibel in einem Jahr, NT in 90 Tagen, Evangelien oder Psalmen in 30 Tagen, Tag für Tag abhaken. |
 | ☀️ **Vers des Tages** | Jeden Tag ein ausgewählter Vers, auf Wunsch als Benachrichtigung um 8 Uhr. |
 | 🔍 **Suche** | Nach Wörtern („Hirte“), Stellen („Joh 3,16“), Kapiteln („Psalm 23“) oder Büchern. |
 | ❤️ **Speichern** | Verse liken und als Lesezeichen merken. |
@@ -56,6 +59,8 @@ Beide Übersetzungen sind gemeinfrei und enthalten den vollständigen katholisch
 | 🇩🇪 Deutsch | **Allioli-Arndt** (1914) | Digitalisierung: Michael Ullinger und FJM ([vulgata.info](https://vulgata.info)), via [Zefania XML](https://sourceforge.net/projects/zefania-sharp/) |
 | 🇬🇧 Englisch | **World English Bible, Catholic Edition** | [eBible.org](https://ebible.org) |
 
+**Liturgischer Kalender:** Lektionar-Stellen nach den Tabellen von [Felix Just, S.J.](https://catholic-resources.org/Lectionary/), Heilige, Ränge und Farben aus [Liturgical Calendar API](https://github.com/Liturgical-Calendar/LiturgicalCalendarAPI) (Apache-2.0). Berechnet wird der Kalender, wie er in Deutschland gefeiert wird (Erscheinung am 6. 1., Christi Himmelfahrt und Fronleichnam am Donnerstag).
+
 ## 🛠️ Technik
 
 - **[Expo](https://expo.dev) / React Native** mit Expo Router und TypeScript: eine Codebasis für Web, Android und iOS
@@ -66,7 +71,7 @@ Beide Übersetzungen sind gemeinfrei und enthalten den vollständigen katholisch
 ```
 app/          Screens (Expo Router)
 components/   Wiederverwendbare UI-Bausteine
-lib/          Bibel, Suche, Login, Push, Teilen
+lib/          Bibel, Suche, Liturgie, Lesepläne, Login, Push, Teilen
 assets/bibles Bibeltexte (eine JSON-Datei pro Buch)
 scripts/      Bibel-Import, Push-Versand, Checks
 supabase/     Datenbank-Migrationen
@@ -90,9 +95,9 @@ Alles zu Supabase, GitHub Pages und Push: **[docs/SETUP.md](docs/SETUP.md)**
 - [x] Installierbare Web-App mit Offline-Modus
 - [x] Vers des Tages als Push-Benachrichtigung
 - [x] Vers als Bild teilen
-- [ ] Tagesevangelium nach liturgischem Kalender
-- [ ] Lesepläne
-- [ ] Heilige des Tages
+- [x] Tagesevangelium nach liturgischem Kalender
+- [x] Lesepläne
+- [x] Heilige des Tages
 - [ ] Android-App im Play Store
 
 Mehr dazu in **[docs/PLAN.md](docs/PLAN.md)**.

@@ -4,8 +4,8 @@ import VerseFeed from '@/components/VerseFeed';
 import { getVerse, randomVerse, Verse, verseOfTheDayRef } from '@/lib/bible';
 import { useStore } from '@/lib/store';
 
-// Endless random verses, starting with the verse of the day.
-export default function DiscoverScreen() {
+// Endless random verses, starting with the verse of the day (opened from the Heute tab).
+export default function RandomScreen() {
   const { translation, t } = useStore();
   const [verses, setVerses] = useState<Verse[]>([]);
 

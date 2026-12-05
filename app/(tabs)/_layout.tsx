@@ -38,7 +38,7 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="discover" options={{ title: t.discover, tabBarIcon: icon({ ios: 'sparkles', android: 'explore', web: 'explore' }) }} />
+      <Tabs.Screen name="today" options={{ title: t.today, tabBarIcon: icon({ ios: 'sun.max', android: 'wb_sunny', web: 'wb_sunny' }) }} />
       <Tabs.Screen name="search" options={{ title: t.search, tabBarIcon: icon({ ios: 'magnifyingglass', android: 'search', web: 'search' }) }} />
       <Tabs.Screen name="saved" options={{ title: t.saved, tabBarIcon: icon({ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }) }} />
       <Tabs.Screen name="profile" options={{ title: t.profile, tabBarIcon: icon({ ios: 'person', android: 'person', web: 'person' }) }} />
