@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button, C, Icon, Row, Section, Segment, ui } from '@/components/ui';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { BOOKS } from '@/constants/books';
-import { TRANSLATIONS, TranslationId } from '@/lib/bible';
+import { makeRef, refLabel, TRANSLATIONS, TranslationId } from '@/lib/bible';
 import { Lang } from '@/lib/i18n';
 import { disablePush, enablePush, pushState, PushState, syncPush } from '@/lib/push';
 import { useStore } from '@/lib/store';
@@ -13,7 +14,10 @@ import { loginErrorFromUrl, signInWithEmail, signInWithGoogle, supabase } from '
 
 export default function ProfileScreen() {
   const c = Colors[useColorScheme()];
-  const { t, lang, setLang, translation, translationChoice, setTranslation, user, marks, readChapters } = useStore();
+  const { t, lang, setLang, translation, translationChoice, setTranslation, user, marks, readChapters, progress } = useStore();
+  const [now, setNow] = useState(() => Date.now());
+  useFocusEffect(useCallback(() => setNow(Date.now()), [])); // tabs stay mounted: refresh "vor 2 Stunden" on every visit
+  const last = Object.entries(progress).sort((a, b) => b[1].updated_at.localeCompare(a[1].updated_at))[0];
   const chapters = TRANSLATIONS[translation].chapters;
   const [email, setEmail] = useState('');
   const [existing, setExisting] = useState(false);
@@ -121,6 +125,12 @@ export default function ProfileScreen() {
       <Section c={c} title={t.progress}>
         <Progress c={c} label={t.wholeBible} done={read}
           total={BOOKS.reduce((n, b) => n + chapters[b.code], 0)} />
+        {last && (
+          <Text style={[ui.small, ui.note, { color: c.muted, paddingTop: 0 }]}>
+            {t.lastRead}: <Text style={{ color: c.text }}>{refLabel(makeRef(last[0], last[1].chapter, last[1].verse), lang)}</Text>
+            {' · '}{timeAgo(last[1].updated_at, now, lang, t.justNow)}
+          </Text>
+        )}
         {read === 0 && <Text style={[ui.small, ui.note, { color: c.muted, paddingTop: 0 }]}>{t.noProgress}</Text>}
       </Section>
     </ScrollView>
@@ -135,6 +145,16 @@ function Stat({ c, value, label }: { c: C; value: number; label: string }) {
       <Text style={[ui.small, { color: c.muted }]} numberOfLines={1}>{label}</Text>
     </View>
   );
+}
+
+// "vor 2 Stunden", "gestern", "vor 3 Tagen"
+function timeAgo(iso: string, now: number, lang: Lang, justNow: string) {
+  const min = Math.round((now - Date.parse(iso)) / 60000);
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  if (min < 1) return justNow;
+  if (min < 60) return rtf.format(-min, 'minute');
+  if (min < 24 * 60) return rtf.format(-Math.round(min / 60), 'hour');
+  return rtf.format(-Math.round(min / (24 * 60)), 'day');
 }
 
 function Progress({ c, label, done, total }: { c: C; label: string; done: number; total: number }) {
