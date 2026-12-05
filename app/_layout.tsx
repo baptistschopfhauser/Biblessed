@@ -28,6 +28,8 @@ function RootStack() {
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="books" options={{ presentation: 'modal', title: t.books }} />
+      <Stack.Screen name="random" options={{ title: t.randomVerses }} />
+      <Stack.Screen name="plan/[id]" options={{ title: t.readingPlans }} />
     </Stack>
   );
 }

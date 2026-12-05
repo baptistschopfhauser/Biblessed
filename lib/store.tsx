@@ -4,6 +4,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 
 import { TRANSLATIONS, TranslationId } from '@/lib/bible';
 import { deviceLang, Lang, STRINGS } from '@/lib/i18n';
+import type { PlanId, PlanState } from '@/lib/plans';
 import { ensureSession, supabase } from '@/lib/supabase';
 
 export type MarkKind = 'like' | 'bookmark';
@@ -22,6 +23,8 @@ type Store = {
   progress: Progress;
   saveProgress: (book: string, chapter: number, verse: number) => void;
   resumeRef?: string; // where reading resumes; undefined until progress is loaded
+  plans: Partial<Record<PlanId, PlanState>>;
+  setPlan: (id: PlanId, state: PlanState | null) => void; // null = stop the plan
 };
 
 const Ctx = createContext<Store>(null!);
@@ -44,6 +47,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [marks, setMarks] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<Progress>({});
   const [resumeRef, setResumeRef] = useState<string>();
+  const [plans, setPlans] = useState<Store['plans']>({});
   const [translationChoice, setTranslationChoice] = useState<TranslationId | null>(null);
   const translation = translationChoice ?? (lang === 'de' ? 'allioli' : 'webc');
 
@@ -53,6 +57,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     local.get<TranslationId | null>('translation', null).then((t) => t && t in TRANSLATIONS && setTranslationChoice(t));
     if (!supabase) {
       local.get<string[]>('marks', []).then((m) => setMarks(new Set(m)));
+      local.get<Store['plans']>('plans', {}).then(setPlans);
       local.get<Progress>('progress', {}).then((p) => {
         setProgress(p);
         setResumeRef(lastRef(p));
@@ -78,6 +83,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const p: Progress = Object.fromEntries(data.map(({ book, ...row }) => [book, row]));
       setProgress(p);
       setResumeRef(lastRef(p));
+    });
+    supabase.from('reading_plans').select('plan_id, started, done').then(({ data, error }) => {
+      if (error) return console.error(error);
+      setPlans(Object.fromEntries(data.map(({ plan_id, ...row }) => [plan_id, row])));
     });
   }, [user?.id]);
 
@@ -116,9 +125,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         .then(({ error }) => error && console.error(error));
   }, [user]);
 
+  const setPlan = useCallback((id: PlanId, state: PlanState | null) => {
+    setPlans((prev) => {
+      const next = { ...prev };
+      if (state) next[id] = state;
+      else delete next[id];
+      if (!supabase) local.set('plans', next);
+      return next;
+    });
+    if (!supabase || !user) return;
+    const q = state
+      ? supabase.from('reading_plans').upsert({ user_id: user.id, plan_id: id, ...state })
+      : supabase.from('reading_plans').delete().match({ user_id: user.id, plan_id: id });
+    q.then(({ error }) => error && console.error(error));
+  }, [user]);
+
   return (
     <Ctx.Provider
-      value={{ lang, t: STRINGS[lang], setLang, translation, translationChoice, setTranslation, user, marks, toggleMark, progress, saveProgress, resumeRef }}>
+      value={{ lang, t: STRINGS[lang], setLang, translation, translationChoice, setTranslation, user, marks, toggleMark, progress, saveProgress, resumeRef, plans, setPlan }}>
       {children}
     </Ctx.Provider>
   );

@@ -23,6 +23,15 @@
     <noscript>Bitte JavaScript aktivieren, um Biblessed zu nutzen.</noscript>
     <div id="root"></div>
     <script>
+      // After a deploy, an app opened earlier asks for screen files that no longer exist: reload once (at most once a minute) to get the new version.
+      addEventListener('error', (e) => {
+        if (!(e.target instanceof HTMLScriptElement) || !e.target.src.includes('/_expo/static/')) return;
+        try {
+          if (Date.now() - Number(sessionStorage.getItem('reloadedForUpdate') || 0) < 60000) return;
+          sessionStorage.setItem('reloadedForUpdate', String(Date.now()));
+        } catch (_) { return; }
+        location.reload();
+      }, true);
       // Files loaded before the service worker took control are handed to it, so the first visit already works offline.
       if ('serviceWorker' in navigator)
         addEventListener('load', () =>
