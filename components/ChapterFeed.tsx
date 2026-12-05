@@ -6,7 +6,7 @@ import { getChapter, nextChapter, parseRef, refLabel, Verse } from '@/lib/bible'
 import { useStore } from '@/lib/store';
 
 // Least time in a chapter before it counts as read, so swiping straight through does not count.
-const minReadMs = (verseCount: number) => Math.max(15, 2 * verseCount) * 1000;
+export const minReadMs = (verseCount: number) => Math.max(15, 2 * verseCount) * 1000;
 
 // Verse-by-verse feed from `start` on, appending the following chapters. Counts a chapter as read at its last verse.
 export default function ChapterFeed({ start, onVisible }: { start: string; onVisible?: (v: Verse) => void }) {
