@@ -84,11 +84,14 @@ export function findRef(t: TranslationId, query: string) {
   if (book && chapter <= TRANSLATIONS[t].chapters[book.code]) return makeRef(book.code, chapter, Number(m[3] ?? 1));
 }
 
+// "Psalm 91", "1 Kor 13": a chapter without a verse.
+export const isChapterQuery = (query: string) => /\d\s*$/.test(query) && !/\d\s*[,:.]\s*\d+\s*$/.test(query);
+
 export async function search(t: TranslationId, query: string, limit = 100): Promise<Verse[]> {
   const ref = findRef(t, query);
   const hit = ref && (await getVerse(t, ref));
-  if (hit && /\d\s*[,:.]\s*\d+\s*$/.test(query)) return [hit]; // "Joh 3,16": just that verse
-  if (hit && /\d\s*$/.test(query)) return getChapter(t, hit.book, hit.chapter); // "Psalm 91": the whole chapter
+  if (hit && isChapterQuery(query)) return getChapter(t, hit.book, hit.chapter); // "Psalm 91": the whole chapter
+  if (hit && /\d\s*$/.test(query)) return [hit]; // "Joh 3,16": just that verse
   const q = query.trim().toLowerCase();
   if (q.length < 3) return hit ? [hit] : [];
   // Load all books in parallel: one after another took ~10 s on the first search.
