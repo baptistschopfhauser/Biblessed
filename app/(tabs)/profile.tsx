@@ -13,7 +13,7 @@ import { loginErrorFromUrl, signInWithEmail, signInWithGoogle, supabase } from '
 
 export default function ProfileScreen() {
   const c = Colors[useColorScheme()];
-  const { t, lang, setLang, translation, translationChoice, setTranslation, user, progress, marks } = useStore();
+  const { t, lang, setLang, translation, translationChoice, setTranslation, user, marks, readChapters } = useStore();
   const chapters = TRANSLATIONS[translation].chapters;
   const [email, setEmail] = useState('');
   const [existing, setExisting] = useState(false);
@@ -46,7 +46,7 @@ export default function ProfileScreen() {
   };
 
   const count = (kind: string) => [...marks].filter((m) => m.startsWith(`${kind}:`)).length;
-  const started = BOOKS.filter((b) => progress[b.code]);
+  const read = [...readChapters].filter((k) => k.split('.')[0] in chapters).length;
   const name = guest ? t.guestName : user!.email ?? '';
 
   return (
@@ -63,7 +63,7 @@ export default function ProfileScreen() {
       <View style={styles.stats}>
         <Stat c={c} value={count('like')} label={t.liked} />
         <Stat c={c} value={count('bookmark')} label={t.bookmarks} />
-        <Stat c={c} value={started.length} label={t.booksStarted} />
+        <Stat c={c} value={read} label={t.chaptersReadTile} />
       </View>
 
       {supabase && (
@@ -119,10 +119,9 @@ export default function ProfileScreen() {
       </Section>
 
       <Section c={c} title={t.progress}>
-        {/* shortcut: counts chapters up to the furthest one reached per book, not chapters actually read; track read chapters if users jump around a lot. */}
-        <Progress c={c} label={t.wholeBible} done={started.reduce((n, b) => n + progress[b.code].chapter, 0)}
+        <Progress c={c} label={t.wholeBible} done={read}
           total={BOOKS.reduce((n, b) => n + chapters[b.code], 0)} />
-        {started.length === 0 && <Text style={[ui.small, ui.note, { color: c.muted, paddingTop: 0 }]}>{t.noProgress}</Text>}
+        {read === 0 && <Text style={[ui.small, ui.note, { color: c.muted, paddingTop: 0 }]}>{t.noProgress}</Text>}
       </Section>
     </ScrollView>
   );
@@ -138,17 +137,16 @@ function Stat({ c, value, label }: { c: C; value: number; label: string }) {
   );
 }
 
-
 function Progress({ c, label, done, total }: { c: C; label: string; done: number; total: number }) {
-  const { t } = useStore();
+  const { t, lang } = useStore();
   const pct = (done / total) * 100;
   // Below 1 % show one decimal so the first chapters of the whole Bible still move the number.
-  const shown = pct > 0 && pct < 1 ? pct.toFixed(1) : Math.round(pct);
+  const shown = (pct > 0 && pct < 1 ? Math.round(pct * 10) / 10 : Math.round(pct)).toLocaleString(lang);
   return (
     <View style={[styles.progress, { borderTopColor: c.background }]}>
       <View style={styles.progressHead}>
         <Text style={{ color: c.text, fontWeight: '700', fontSize: 17 }}>{label}</Text>
-        <Text style={[ui.small, { color: c.muted }]}>{done}/{total} {t.chapters} · {shown}%</Text>
+        <Text style={[ui.small, { color: c.muted }]}>{done}/{total} {t.chapters} {t.chaptersRead} · {shown}%</Text>
       </View>
       <View style={[styles.bar, { backgroundColor: c.background }]}>
         <View style={{ width: `${Math.max(pct, done ? 1 : 0)}%`, height: '100%', backgroundColor: c.tint, borderRadius: 5 }} />

@@ -53,7 +53,7 @@ export default function SearchScreen() {
                   <Text key={v.ref}><Text style={[styles.num, { color: c.muted }]}>{v.verse} </Text>{v.text} </Text>
                 ))}
               </Text>
-              <Button c={c} label={t.readChapter} onPress={() => router.navigate({ pathname: '/', params: { ref: chapter.ref } })} />
+              <Button c={c} label={t.readChapter} onPress={() => router.push({ pathname: '/passage', params: { ref: chapter.ref } })} />
             </View>
             <Text style={[ui.sectionTitle, styles.second, { color: c.muted }]} accessibilityRole="header">{t.singleVerses}</Text>
           </View>

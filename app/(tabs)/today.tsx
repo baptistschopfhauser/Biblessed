@@ -12,7 +12,7 @@ import { useStore } from '@/lib/store';
 
 const LIT_COLORS: Record<string, string> = { purple: '#7B4FA8', white: '#F4EFE2', red: '#C0392B', green: '#3E8E4A', rose: '#E39AB7' };
 const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
-const open = (ref: string) => router.navigate({ pathname: '/', params: { ref } });
+const open = (ref: string) => router.push({ pathname: '/passage', params: { ref } });
 
 // Today: the liturgical day with its Gospel and saints, the verse of the day and the reading plans.
 export default function TodayScreen() {

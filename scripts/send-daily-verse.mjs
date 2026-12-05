@@ -76,7 +76,7 @@ for (const s of subs) {
   const payload = JSON.stringify({
     title: s.lang === 'de' ? `Vers des Tages · ${label(ref, 'de')}` : `Verse of the Day · ${label(ref, 'en')}`,
     body: verseText(s.translation, ref),
-    url: `?ref=${ref}`,
+    url: `passage?ref=${ref}`,
   });
   const where = `push_subscriptions?endpoint=eq.${encodeURIComponent(s.endpoint)}`;
   try {
