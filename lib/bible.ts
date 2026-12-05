@@ -69,20 +69,38 @@ export async function randomVerse(t: TranslationId): Promise<Verse> {
   return verses[Math.floor(Math.random() * verses.length)];
 }
 
+const norm = (s: string) => s.toLowerCase().replace(/[\s.]/g, '');
+const ALIASES: Record<string, string> = { mt: 'MAT', mk: 'MAR', lk: 'LUK', jn: 'JOH', ps: 'PSA', apg: 'ACT', offb: 'REV' };
+
+// "Joh 3,16", "1 Kor 13", "John 3:16", "Psalm 23", "Johannes" → that verse (or the chapter's / book's first verse).
+export function findRef(t: TranslationId, query: string) {
+  const m = query.trim().match(/^(\d?\s*\.?\s*[^\d\s][^\d]*?)\s*(?:(\d+)(?:\s*[,:.]\s*(\d+))?)?$/);
+  if (!m) return;
+  const q = norm(m[1]);
+  if (!m[2] && q.length < 3) return; // a bare "jo" is too vague to jump to a book
+  const book = BOOKS.find((b) => [b.code, b.de, b.en].some((n) => norm(n) === q)) ?? (ALIASES[q] ? bookByCode(ALIASES[q]) : undefined)
+    ?? BOOKS.find((b) => norm(b.de).startsWith(q) || norm(b.en).startsWith(q));
+  const chapter = Number(m[2] ?? 1);
+  if (book && chapter <= TRANSLATIONS[t].chapters[book.code]) return makeRef(book.code, chapter, Number(m[3] ?? 1));
+}
+
 export async function search(t: TranslationId, query: string, limit = 100): Promise<Verse[]> {
+  const ref = findRef(t, query);
+  const hit = ref && (await getVerse(t, ref));
+  if (hit && /\d\s*$/.test(query)) return [hit]; // "Joh 3,16": just the passage
   const q = query.trim().toLowerCase();
-  if (q.length < 3) return [];
+  if (q.length < 3) return hit ? [hit] : [];
+  // Load all books in parallel: one after another took ~10 s on the first search.
+  const books = await Promise.all(BOOKS.map((b) => loadBook(t, b.code)));
   const results: Verse[] = [];
-  for (const b of BOOKS) {
-    const chapters = await loadBook(t, b.code);
-    for (let c = 0; c < chapters.length; c++)
-      for (let v = 0; v < chapters[c].length; v++)
-        if (chapters[c][v].toLowerCase().includes(q)) {
-          results.push({ ref: makeRef(b.code, c + 1, v + 1), book: b.code, chapter: c + 1, verse: v + 1, text: chapters[c][v] });
-          if (results.length >= limit) return results;
-        }
-  }
-  return results;
+  BOOKS.forEach((b, i) =>
+    books[i].forEach((verses, c) =>
+      verses.forEach((text, v) => {
+        if (results.length < limit && text.toLowerCase().includes(q))
+          results.push({ ref: makeRef(b.code, c + 1, v + 1), book: b.code, chapter: c + 1, verse: v + 1, text });
+      })));
+  // A book name ("Johannes") opens the book first, followed by verses that mention the word.
+  return hit ? [hit, ...results.filter((r) => r.ref !== hit.ref)] : results;
 }
 
 // Curated list in constants/daily.json (shared with scripts/send-daily-verse.mjs).
