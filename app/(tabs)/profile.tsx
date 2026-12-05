@@ -122,22 +122,14 @@ export default function ProfileScreen() {
       </Section>
 
       <Section c={c} title={t.progress}>
+        {/* shortcut: counts chapters up to the furthest one reached per book, not chapters actually read; track read chapters if users jump around a lot. */}
+        <Progress c={c} big label={t.wholeBible} done={started.reduce((n, b) => n + progress[b.code].chapter, 0)}
+          total={BOOKS.reduce((n, b) => n + chapters[b.code], 0)} />
         {started.length === 0 ? (
           <Text style={[styles.small, styles.note, { color: c.muted }]}>{t.noProgress}</Text>
-        ) : started.map((b) => {
-          const pct = Math.round((progress[b.code].chapter / chapters[b.code]) * 100);
-          return (
-            <View key={b.code} style={[styles.progress, { borderTopColor: c.background }]}>
-              <View style={styles.progressHead}>
-                <Text style={{ color: c.text, fontWeight: '600' }}>{b[lang]}</Text>
-                <Text style={[styles.small, { color: c.muted }]}>{progress[b.code].chapter}/{chapters[b.code]} · {pct}%</Text>
-              </View>
-              <View style={[styles.bar, { backgroundColor: c.background }]}>
-                <View style={{ width: `${pct}%`, height: '100%', backgroundColor: c.tint, borderRadius: 3 }} />
-              </View>
-            </View>
-          );
-        })}
+        ) : started.map((b) => (
+          <Progress key={b.code} c={c} label={b[lang]} done={progress[b.code].chapter} total={chapters[b.code]} />
+        ))}
       </Section>
     </ScrollView>
   );
@@ -152,6 +144,23 @@ function Stat({ c, value, label }: { c: C; value: number; label: string }) {
     <View style={[styles.stat, { backgroundColor: c.card }]}>
       <Text style={[styles.statValue, { color: c.text }]}>{value}</Text>
       <Text style={[styles.small, { color: c.muted }]} numberOfLines={1}>{label}</Text>
+    </View>
+  );
+}
+
+function Progress({ c, label, done, total, big }: { c: C; label: string; done: number; total: number; big?: boolean }) {
+  const pct = (done / total) * 100;
+  // Below 1 % show one decimal so the first chapters of the whole Bible still move the number.
+  const shown = pct > 0 && pct < 1 ? pct.toFixed(1) : Math.round(pct);
+  return (
+    <View style={[styles.progress, { borderTopColor: c.background }]}>
+      <View style={styles.progressHead}>
+        <Text style={{ color: c.text, fontWeight: big ? '700' : '600', fontSize: big ? 17 : 15 }}>{label}</Text>
+        <Text style={[styles.small, { color: c.muted }]}>{done}/{total} · {shown}%</Text>
+      </View>
+      <View style={[styles.bar, { backgroundColor: c.background }, big && { height: 10, borderRadius: 5 }]}>
+        <View style={{ width: `${Math.max(pct, done ? 1 : 0)}%`, height: '100%', backgroundColor: c.tint, borderRadius: 5 }} />
+      </View>
     </View>
   );
 }
