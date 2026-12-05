@@ -68,7 +68,8 @@ Entscheidungen des Users:
 ## Phase 3 – Ausbau (ohne KI)
 - Deutsche Übersetzung (siehe Übersetzungen) und Übersetzung im Profil umschaltbar.
 - ✅ Push „Vers des Tages“ (Web Push, stündlicher GitHub-Actions-Job, ab 8 Uhr Ortszeit).
-- Als Nächstes in dieser Reihenfolge: Teilen als Bild, Tagesevangelium nach liturgischem Kalender, Lesepläne. Später: Heilige des Tages.
+- ✅ Teilen als Bild (1080×1080, Logo-Farben; Teilen-Menü auf dem Handy, Download am Computer).
+- Als Nächstes: Tagesevangelium nach liturgischem Kalender, Lesepläne. Später: Heilige des Tages.
 - Kommentare mit Melden/Blockieren.
 - Zurückgestellt: KI-Studien (Deep Study, Ursprache) und Premium-Abo – erst wenn die App fertig ist.
 
