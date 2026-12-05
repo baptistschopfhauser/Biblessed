@@ -1,9 +1,12 @@
 import { useNavigation } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import VerseFeed from '@/components/VerseFeed';
 import { getChapter, nextChapter, parseRef, refLabel, Verse } from '@/lib/bible';
 import { useStore } from '@/lib/store';
+
+// Least time in a chapter before it counts as read, so swiping straight through does not count.
+const minReadMs = (verseCount: number) => Math.max(15, 2 * verseCount) * 1000;
 
 // Verse-by-verse feed from `start` on, appending the following chapters. Counts a chapter as read at its last verse.
 export default function ChapterFeed({ start, onVisible }: { start: string; onVisible?: (v: Verse) => void }) {
@@ -11,6 +14,7 @@ export default function ChapterFeed({ start, onVisible }: { start: string; onVis
   const navigation = useNavigation();
   const [verses, setVerses] = useState<Verse[]>([]);
   const [current, setCurrent] = useState<Verse>();
+  const entered = useRef<Record<string, number>>({}); // "BOOK.chapter" → when you first saw it
 
   useEffect(() => {
     const { book, chapter } = parseRef(start);
@@ -27,6 +31,11 @@ export default function ChapterFeed({ start, onVisible }: { start: string; onVis
     if (next) getChapter(translation, next.book, next.chapter).then((more) => setVerses((v) => [...v, ...more]));
   };
 
+  const tryMarkRead = (v: Verse) => {
+    const count = verses.filter((x) => x.book === v.book && x.chapter === v.chapter).length;
+    if (Date.now() - (entered.current[`${v.book}.${v.chapter}`] ?? Date.now()) >= minReadMs(count)) markRead(v.book, v.chapter);
+  };
+
   if (!verses.length) return null;
   return (
     <VerseFeed
@@ -37,9 +46,11 @@ export default function ChapterFeed({ start, onVisible }: { start: string; onVis
       onVisible={(v) => {
         setCurrent(v);
         onVisible?.(v);
-        // shortcut: the chapter's last verse in this feed; if the next chapter is not loaded yet that is still the chapter end.
-        const next = verses[verses.indexOf(v) + 1];
-        if (!next || next.chapter !== v.chapter) markRead(v.book, v.chapter);
+        entered.current[`${v.book}.${v.chapter}`] ??= Date.now();
+        // Check on reaching a chapter's last verse, and again on swiping on into the next chapter.
+        const i = verses.indexOf(v), next = verses[i + 1], prev = verses[i - 1];
+        if (!next || next.chapter !== v.chapter) tryMarkRead(v);
+        if (prev && prev.chapter !== v.chapter) tryMarkRead(prev);
       }}
     />
   );

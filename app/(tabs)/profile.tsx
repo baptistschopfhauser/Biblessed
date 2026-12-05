@@ -13,7 +13,7 @@ import { loginErrorFromUrl, signInWithEmail, signInWithGoogle, supabase } from '
 
 export default function ProfileScreen() {
   const c = Colors[useColorScheme()];
-  const { t, lang, setLang, translation, translationChoice, setTranslation, user, progress, marks, readChapters } = useStore();
+  const { t, lang, setLang, translation, translationChoice, setTranslation, user, marks, readChapters } = useStore();
   const chapters = TRANSLATIONS[translation].chapters;
   const [email, setEmail] = useState('');
   const [existing, setExisting] = useState(false);
@@ -46,7 +46,7 @@ export default function ProfileScreen() {
   };
 
   const count = (kind: string) => [...marks].filter((m) => m.startsWith(`${kind}:`)).length;
-  const started = BOOKS.filter((b) => progress[b.code]);
+  const read = [...readChapters].filter((k) => k.split('.')[0] in chapters).length;
   const name = guest ? t.guestName : user!.email ?? '';
 
   return (
@@ -63,7 +63,7 @@ export default function ProfileScreen() {
       <View style={styles.stats}>
         <Stat c={c} value={count('like')} label={t.liked} />
         <Stat c={c} value={count('bookmark')} label={t.bookmarks} />
-        <Stat c={c} value={started.length} label={t.booksStarted} />
+        <Stat c={c} value={read} label={t.chaptersReadTile} />
       </View>
 
       {supabase && (
@@ -119,9 +119,9 @@ export default function ProfileScreen() {
       </Section>
 
       <Section c={c} title={t.progress}>
-        <Progress c={c} label={t.wholeBible} done={[...readChapters].filter((k) => k.split('.')[0] in chapters).length}
+        <Progress c={c} label={t.wholeBible} done={read}
           total={BOOKS.reduce((n, b) => n + chapters[b.code], 0)} />
-        {readChapters.size === 0 && <Text style={[ui.small, ui.note, { color: c.muted, paddingTop: 0 }]}>{t.noProgress}</Text>}
+        {read === 0 && <Text style={[ui.small, ui.note, { color: c.muted, paddingTop: 0 }]}>{t.noProgress}</Text>}
       </Section>
     </ScrollView>
   );
