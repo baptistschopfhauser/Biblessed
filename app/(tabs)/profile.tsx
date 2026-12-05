@@ -123,13 +123,9 @@ export default function ProfileScreen() {
 
       <Section c={c} title={t.progress}>
         {/* shortcut: counts chapters up to the furthest one reached per book, not chapters actually read; track read chapters if users jump around a lot. */}
-        <Progress c={c} big label={t.wholeBible} done={started.reduce((n, b) => n + progress[b.code].chapter, 0)}
+        <Progress c={c} label={t.wholeBible} done={started.reduce((n, b) => n + progress[b.code].chapter, 0)}
           total={BOOKS.reduce((n, b) => n + chapters[b.code], 0)} />
-        {started.length === 0 ? (
-          <Text style={[styles.small, styles.note, { color: c.muted }]}>{t.noProgress}</Text>
-        ) : started.map((b) => (
-          <Progress key={b.code} c={c} label={b[lang]} done={progress[b.code].chapter} total={chapters[b.code]} />
-        ))}
+        {started.length === 0 && <Text style={[styles.small, styles.note, { color: c.muted, paddingTop: 0 }]}>{t.noProgress}</Text>}
       </Section>
     </ScrollView>
   );
@@ -148,17 +144,18 @@ function Stat({ c, value, label }: { c: C; value: number; label: string }) {
   );
 }
 
-function Progress({ c, label, done, total, big }: { c: C; label: string; done: number; total: number; big?: boolean }) {
+function Progress({ c, label, done, total }: { c: C; label: string; done: number; total: number }) {
+  const { t } = useStore();
   const pct = (done / total) * 100;
   // Below 1 % show one decimal so the first chapters of the whole Bible still move the number.
   const shown = pct > 0 && pct < 1 ? pct.toFixed(1) : Math.round(pct);
   return (
     <View style={[styles.progress, { borderTopColor: c.background }]}>
       <View style={styles.progressHead}>
-        <Text style={{ color: c.text, fontWeight: big ? '700' : '600', fontSize: big ? 17 : 15 }}>{label}</Text>
-        <Text style={[styles.small, { color: c.muted }]}>{done}/{total} · {shown}%</Text>
+        <Text style={{ color: c.text, fontWeight: '700', fontSize: 17 }}>{label}</Text>
+        <Text style={[styles.small, { color: c.muted }]}>{done}/{total} {t.chapters} · {shown}%</Text>
       </View>
-      <View style={[styles.bar, { backgroundColor: c.background }, big && { height: 10, borderRadius: 5 }]}>
+      <View style={[styles.bar, { backgroundColor: c.background }]}>
         <View style={{ width: `${Math.max(pct, done ? 1 : 0)}%`, height: '100%', backgroundColor: c.tint, borderRadius: 5 }} />
       </View>
     </View>
@@ -234,5 +231,5 @@ const styles = StyleSheet.create({
   input: { fontSize: 16, padding: 14, borderRadius: 12, borderWidth: 1 },
   progress: { padding: 16, gap: 8, borderTopWidth: 1, marginTop: -1 },
   progressHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  bar: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  bar: { height: 10, borderRadius: 5, overflow: 'hidden' },
 });
