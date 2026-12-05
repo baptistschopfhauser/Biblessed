@@ -1,6 +1,6 @@
 import { SymbolView, SymbolViewProps } from 'expo-symbols';
 import { ReactNode, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
@@ -93,9 +93,8 @@ export default function ProfileScreen() {
         <Section c={c} title={t.notifications}>
           <Row c={c} icon={{ ios: 'bell', android: 'notifications', web: 'notifications' }} label={t.dailyPush}
             sub={push === 'ios-install' ? t.pushIosInstall : push === 'denied' ? t.pushDenied : push === 'on' ? t.pushOn : t.pushOff}
-            right={(push === 'on' || push === 'off') && (
-              <Switch value={push === 'on'} onValueChange={togglePush} accessibilityLabel={t.dailyPush}
-                trackColor={{ true: c.tint, false: c.muted }} thumbColor="#fff" />
+            right={push !== 'ios-install' && (
+              <Toggle c={c} on={push === 'on'} disabled={push === 'denied'} onPress={togglePush} label={t.dailyPush} />
             )} />
           {pushError && <Text style={[styles.small, styles.note, { color: c.muted }]}>{pushError}</Text>}
         </Section>
@@ -141,6 +140,27 @@ function Stat({ c, value, label }: { c: C; value: number; label: string }) {
       <Text style={[styles.statValue, { color: c.text }]}>{value}</Text>
       <Text style={[styles.small, { color: c.muted }]} numberOfLines={1}>{label}</Text>
     </View>
+  );
+}
+
+function Toggle({ c, on, disabled, onPress, label }: { c: C; on: boolean; disabled?: boolean; onPress: () => void; label: string }) {
+  const [x] = useState(() => new Animated.Value(on ? 1 : 0));
+  useEffect(() => {
+    Animated.spring(x, { toValue: on ? 1 : 0, useNativeDriver: false, bounciness: 6, speed: 18 }).start();
+  }, [on, x]);
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="switch" accessibilityLabel={label}
+      aria-checked={on} aria-disabled={disabled} hitSlop={8} style={{ opacity: disabled ? 0.4 : 1 }}>
+      <Animated.View style={[styles.track, {
+        backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: [c.background, c.tint] }),
+        borderColor: x.interpolate({ inputRange: [0, 1], outputRange: [c.muted, c.tint] }),
+      }]}>
+        <Animated.View style={[styles.thumb, {
+          backgroundColor: x.interpolate({ inputRange: [0, 1], outputRange: [c.muted, '#fff'] }),
+          transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, 22] }) }],
+        }]} />
+      </Animated.View>
+    </Pressable>
   );
 }
 
@@ -224,6 +244,8 @@ const styles = StyleSheet.create({
   line: { flex: 1, height: StyleSheet.hairlineWidth, opacity: 0.5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderTopWidth: 1, marginTop: -1 },
   flex: { flex: 1 },
+  track: { width: 54, height: 32, borderRadius: 16, borderWidth: 1.5, padding: 3, justifyContent: 'center' },
+  thumb: { width: 23, height: 23, borderRadius: 12, boxShadow: '0 1px 4px rgba(0,0,0,0.3)' },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   segment: { flexDirection: 'row', margin: 8, borderRadius: 12, padding: 4 },
   segmentItem: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: 'center' },
