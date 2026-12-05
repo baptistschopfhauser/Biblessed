@@ -8,10 +8,10 @@ import { BOOKS } from '@/constants/books';
 import { TRANSLATIONS } from '@/lib/bible';
 import { useStore } from '@/lib/store';
 
-// Book list; tapping a book reveals its chapters, tapping a chapter opens it in the feed.
+// Book list; tapping a book reveals its chapters, tapping a chapter continues your reading there.
 export default function BooksScreen() {
   const c = Colors[useColorScheme()];
-  const { lang, translation } = useStore();
+  const { lang, translation, continueFrom } = useStore();
   const [open, setOpen] = useState<string>();
 
   return (
@@ -30,8 +30,8 @@ export default function BooksScreen() {
               {Array.from({ length: TRANSLATIONS[translation].chapters[b.code] }, (_, i) => (
                 <Pressable key={i} accessibilityRole="button"
                   onPress={() => {
+                    continueFrom(`${b.code}.${i + 1}.1`); // picking a chapter in the Lesen tab moves your reading there
                     router.back();
-                    router.navigate({ pathname: '/', params: { ref: `${b.code}.${i + 1}.1` } });
                   }}
                   style={[styles.chapter, { backgroundColor: c.card }]}>
                   <Text style={{ color: c.text }}>{i + 1}</Text>

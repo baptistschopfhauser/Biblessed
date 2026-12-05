@@ -47,7 +47,7 @@ export default function PlanScreen() {
                 </Pressable>
               )}
               <Pressable style={ui.flex} accessibilityRole="button"
-                onPress={() => router.navigate({ pathname: '/', params: { ref: makeRef(item[0].book, item[0].chapter, 1) } })}>
+                onPress={() => router.push({ pathname: '/passage', params: { ref: makeRef(item[0].book, item[0].chapter, 1) } })}>
                 <Text style={[ui.small, { color: c.muted }]}>{t.dayOf(index + 1, days.length)}</Text>
                 <Text style={{ color: c.text, fontSize: 16, opacity: done ? 0.5 : 1 }}>{dayLabel(item, lang)}</Text>
               </Pressable>

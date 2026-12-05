@@ -6,13 +6,13 @@ import Colors from '@/constants/Colors';
 import { refLabel, Verse } from '@/lib/bible';
 import { useStore } from '@/lib/store';
 
-// List item that opens the verse in the reading feed.
+// List item that opens the verse to read (without moving your place in the Lesen tab).
 export default function VerseRow({ verse }: { verse: Verse }) {
   const c = Colors[useColorScheme()];
   const { lang } = useStore();
   return (
     <Pressable
-      onPress={() => router.navigate({ pathname: '/', params: { ref: verse.ref } })}
+      onPress={() => router.push({ pathname: '/passage', params: { ref: verse.ref } })}
       style={({ pressed }) => [styles.row, { backgroundColor: c.card, opacity: pressed ? 0.7 : 1 }]}>
       <Text style={[styles.ref, { color: c.tint }]}>{refLabel(verse.ref, lang)}</Text>
       <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }} numberOfLines={4}>{verse.text}</Text>

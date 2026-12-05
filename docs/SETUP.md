@@ -4,7 +4,7 @@ Ohne Supabase läuft die App auch: Likes, Lesezeichen und Fortschritt bleiben da
 
 1. Auf supabase.com ein neues Projekt anlegen (Region: Frankfurt `eu-central-1`, wegen DSGVO).
 2. **SQL Editor** → Inhalt von `supabase/migrations/0001_init.sql` ausführen.
-   Danach ebenso `supabase/migrations/0003_reading_plans.sql` (Lesepläne).
+   Danach ebenso `0003_reading_plans.sql` (Lesepläne) und `0004_read_chapters.sql` (gelesene Kapitel).
 3. **Authentication → Sign In / Providers**
    - **Allow anonymous sign-ins** einschalten (Gastmodus).
    - **Email** ist an; Magic Link funktioniert ohne Passwort.

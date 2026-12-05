@@ -23,6 +23,9 @@ type Store = {
   progress: Progress;
   saveProgress: (book: string, chapter: number, verse: number) => void;
   resumeRef?: string; // where reading resumes; undefined until progress is loaded
+  continueFrom: (ref: string) => void; // make this the place where the Lesen tab resumes
+  readChapters: Set<string>; // "BOOK.chapter", read to the last verse
+  markRead: (book: string, chapter: number) => void;
   plans: Partial<Record<PlanId, PlanState>>;
   setPlan: (id: PlanId, state: PlanState | null) => void; // null = stop the plan
 };
@@ -47,6 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [marks, setMarks] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<Progress>({});
   const [resumeRef, setResumeRef] = useState<string>();
+  const [readChapters, setReadChapters] = useState<Set<string>>(new Set());
   const [plans, setPlans] = useState<Store['plans']>({});
   const [translationChoice, setTranslationChoice] = useState<TranslationId | null>(null);
   const translation = translationChoice ?? (lang === 'de' ? 'allioli' : 'webc');
@@ -58,6 +62,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!supabase) {
       local.get<string[]>('marks', []).then((m) => setMarks(new Set(m)));
       local.get<Store['plans']>('plans', {}).then(setPlans);
+      local.get<string[]>('readChapters', []).then((r) => setReadChapters(new Set(r)));
       local.get<Progress>('progress', {}).then((p) => {
         setProgress(p);
         setResumeRef(lastRef(p));
@@ -83,6 +88,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const p: Progress = Object.fromEntries(data.map(({ book, ...row }) => [book, row]));
       setProgress(p);
       setResumeRef(lastRef(p));
+    });
+    supabase.from('read_chapters').select('book, chapter').then(({ data, error }) => {
+      if (error) return console.error(error);
+      setReadChapters(new Set(data.map((r) => `${r.book}.${r.chapter}`)));
     });
     supabase.from('reading_plans').select('plan_id, started, done').then(({ data, error }) => {
       if (error) return console.error(error);
@@ -125,6 +134,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         .then(({ error }) => error && console.error(error));
   }, [user]);
 
+  const continueFrom = (ref: string) => {
+    const [book, chapter, verse] = ref.split('.');
+    saveProgress(book, Number(chapter), Number(verse));
+    setResumeRef(ref);
+  };
+
+  const markRead = useCallback((book: string, chapter: number) => {
+    const key = `${book}.${chapter}`;
+    if (readChapters.has(key)) return;
+    const next = new Set(readChapters).add(key);
+    setReadChapters(next);
+    if (!supabase) return void local.set('readChapters', [...next]);
+    if (user) supabase.from('read_chapters').upsert({ user_id: user.id, book, chapter })
+      .then(({ error }) => error && console.error(error));
+  }, [readChapters, user]);
+
   const setPlan = useCallback((id: PlanId, state: PlanState | null) => {
     setPlans((prev) => {
       const next = { ...prev };
@@ -142,7 +167,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ lang, t: STRINGS[lang], setLang, translation, translationChoice, setTranslation, user, marks, toggleMark, progress, saveProgress, resumeRef, plans, setPlan }}>
+      value={{ lang, t: STRINGS[lang], setLang, translation, translationChoice, setTranslation, user, marks, toggleMark, progress, saveProgress, resumeRef, continueFrom, readChapters, markRead, plans, setPlan }}>
       {children}
     </Ctx.Provider>
   );
