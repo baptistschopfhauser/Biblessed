@@ -14,7 +14,7 @@ import { loginErrorFromUrl, signInWithEmail, signInWithGoogle, supabase } from '
 
 export default function ProfileScreen() {
   const c = Colors[useColorScheme()];
-  const { t, lang, setLang, translation, translationChoice, setTranslation, user, marks, readChapters, progress } = useStore();
+  const { t, lang, setLang, translation, translationChoice, setTranslation, showArt, setShowArt, user, marks, readChapters, progress } = useStore();
   const [now, setNow] = useState(() => Date.now());
   useFocusEffect(useCallback(() => setNow(Date.now()), [])); // tabs stay mounted: refresh "vor 2 Stunden" on every visit
   const last = Object.entries(progress).sort((a, b) => b[1].updated_at.localeCompare(a[1].updated_at))[0];
@@ -108,6 +108,12 @@ export default function ProfileScreen() {
           {pushError && <Text style={[ui.small, ui.note, { color: c.muted }]}>{pushError}</Text>}
         </Section>
       )}
+
+      <Section c={c} title={t.display}>
+        <Row c={c} icon={{ ios: 'photo', android: 'image', web: 'image' }} label={t.artImages} sub={t.artSub}
+          right={<Segment c={c} compact value={showArt ? 'on' : 'off'} onChange={(v) => setShowArt(v === 'on')}
+            options={[{ value: 'off', label: t.off }, { value: 'on', label: t.on }]} />} />
+      </Section>
 
       <Section c={c} title={t.language}>
         <Segment<Lang> c={c} value={lang} onChange={setLang} options={[{ value: 'de', label: 'Deutsch' }, { value: 'en', label: 'English' }]} />

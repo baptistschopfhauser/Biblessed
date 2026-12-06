@@ -17,6 +17,8 @@ type Store = {
   translation: TranslationId;
   translationChoice: TranslationId | null; // null = follow the app language
   setTranslation: (t: TranslationId | null) => void;
+  showArt: boolean; // experimental verse backgrounds, this device only
+  setShowArt: (on: boolean) => void;
   user: User | null;
   marks: Set<string>; // "kind:ref"
   toggleMark: (kind: MarkKind, ref: string) => void;
@@ -54,11 +56,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [plans, setPlans] = useState<Store['plans']>({});
   const [translationChoice, setTranslationChoice] = useState<TranslationId | null>(null);
   const translation = translationChoice ?? (lang === 'de' ? 'allioli' : 'webc');
+  const [showArt, setShowArtState] = useState(false);
 
   // Load settings, session and the user's data. Without Supabase everything lives in AsyncStorage.
   useEffect(() => {
     local.get<Lang | null>('lang', null).then((l) => l && setLangState(l));
     local.get<TranslationId | null>('translation', null).then((t) => t && t in TRANSLATIONS && setTranslationChoice(t));
+    local.get('showArt', false).then(setShowArtState);
     if (!supabase) {
       local.get<string[]>('marks', []).then((m) => setMarks(new Set(m)));
       local.get<Store['plans']>('plans', {}).then(setPlans);
@@ -106,6 +110,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const setTranslation = (t: TranslationId | null) => {
     setTranslationChoice(t);
     local.set('translation', t);
+  };
+  const setShowArt = (on: boolean) => {
+    setShowArtState(on);
+    local.set('showArt', on);
   };
 
   const toggleMark = useCallback((kind: MarkKind, ref: string) => {
@@ -167,7 +175,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ lang, t: STRINGS[lang], setLang, translation, translationChoice, setTranslation, user, marks, toggleMark, progress, saveProgress, resumeRef, continueFrom, readChapters, markRead, plans, setPlan }}>
+      value={{ lang, t: STRINGS[lang], setLang, translation, translationChoice, setTranslation, showArt, setShowArt, user, marks, toggleMark, progress, saveProgress, resumeRef, continueFrom, readChapters, markRead, plans, setPlan }}>
       {children}
     </Ctx.Provider>
   );

@@ -2,6 +2,7 @@ import { SymbolView, SymbolViewProps } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
+import VerseArt from '@/components/VerseArt';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { refLabel, Verse } from '@/lib/bible';
@@ -52,8 +53,10 @@ export default function VerseFeed({ verses, initialIndex = 0, onEndReached, onVi
 }
 
 function VerseCard({ verse, height, badge }: { verse: Verse; height: number; badge?: string }) {
-  const c = Colors[useColorScheme()];
-  const { lang, marks, toggleMark } = useStore();
+  const scheme = Colors[useColorScheme()];
+  const { lang, marks, toggleMark, showArt } = useStore();
+  // On a drawn (always dark) background the text is light, whatever the app theme.
+  const c = showArt ? Colors.dark : scheme;
   const label = refLabel(verse.ref, lang);
   const share = () => {
     if (Platform.OS === 'web') return shareVerseImage(verse.text, label, lang, `Biblessed-${verse.ref}`).catch(console.error);
@@ -61,18 +64,21 @@ function VerseCard({ verse, height, badge }: { verse: Verse; height: number; bad
   };
 
   return (
-    <View style={[styles.card, { height }]}>
-      {badge && <Text style={[styles.badge, { color: c.tint }]}>{badge}</Text>}
-      <Text style={[styles.verse, { color: c.text }]} accessibilityRole="text">
-        {verse.text}
-      </Text>
-      <Text style={[styles.ref, { color: c.muted }]}>{label}</Text>
-      <View style={styles.actions}>
-        <Action kind="like" icon={{ ios: 'heart', android: 'favorite', web: 'favorite' }} on={marks.has(`like:${verse.ref}`)}
-          onPress={() => toggleMark('like', verse.ref)} color={c} />
-        <Action kind="bookmark" icon={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }} on={marks.has(`bookmark:${verse.ref}`)}
-          onPress={() => toggleMark('bookmark', verse.ref)} color={c} />
-        <Action icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} onPress={share} color={c} />
+    <View style={{ height }}>
+      {showArt && <VerseArt verseRef={verse.ref} />}
+      <View style={[styles.card, { height }, showArt && styles.onArt]}>
+        {badge && <Text style={[styles.badge, { color: c.tint }]}>{badge}</Text>}
+        <Text style={[styles.verse, { color: c.text }]} accessibilityRole="text">
+          {verse.text}
+        </Text>
+        <Text style={[styles.ref, { color: c.muted }]}>{label}</Text>
+        <View style={styles.actions}>
+          <Action kind="like" icon={{ ios: 'heart', android: 'favorite', web: 'favorite' }} on={marks.has(`like:${verse.ref}`)}
+            onPress={() => toggleMark('like', verse.ref)} color={c} />
+          <Action kind="bookmark" icon={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }} on={marks.has(`bookmark:${verse.ref}`)}
+            onPress={() => toggleMark('bookmark', verse.ref)} color={c} />
+          <Action icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} onPress={share} color={c} />
+        </View>
       </View>
     </View>
   );
@@ -93,6 +99,7 @@ function Action({ kind, icon, on, onPress, color }: {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   card: { justifyContent: 'center', paddingHorizontal: 28, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  onArt: { justifyContent: 'flex-end', paddingBottom: '18%' }, // the drawings keep their motif in the top half
   badge: { fontSize: 13, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 16 },
   verse: { fontSize: 26, lineHeight: 38, fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }) },
   ref: { fontSize: 16, marginTop: 20 },
