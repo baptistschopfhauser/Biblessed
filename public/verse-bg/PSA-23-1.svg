@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#F2E8CF"/>
+<stop offset="1" stop-color="#FFFFFF"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="1024" height="1024" fill="url(#sky)"/>
+<circle cx="510" cy="372" r="86" fill="#C9A227"/>
+<path fill="#C9A227" d="M0,620 C150,560 300,600 450,580 C620,556 820,600 1024,570 V1024 H0Z"/>
+<path fill="#3E7C59" d="M0,700 C180,640 380,690 560,670 C760,650 900,690 1024,660 V1024 H0Z"/>
+<path fill="#1F4E79" d="M0,762 C200,742 400,792 600,772 C800,752 900,782 1024,766 V1024 H0Z"/>
+<path fill="#0B1D3A" d="M0,862 C200,800 360,830 520,846 C700,862 850,802 1024,822 V1024 H0Z"/>
+<path fill="#000000" d="M650,1024 L650,372 A140,140 0 0 0 370,372 L370,424 A14,14 0 0 0 398,424 L398,372 A112,112 0 0 1 622,372 L622,1024Z"/>
+<g fill="#FFFFFF">
+<ellipse cx="450" cy="810" rx="74" ry="40"/>
+<circle cx="410" cy="776" r="20"/>
+<circle cx="448" cy="770" r="22"/>
+<circle cx="488" cy="776" r="20"/>
+<circle cx="522" cy="800" r="13"/>
+<ellipse cx="370" cy="786" rx="28" ry="22"/>
+<ellipse cx="352" cy="772" rx="16" ry="7" transform="rotate(-30 352 772)"/>
+</g>
+</svg>

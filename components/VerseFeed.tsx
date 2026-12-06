@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { useColorScheme } from '@/components/useColorScheme';
+import VerseBackground, { useVerseBg } from '@/components/VerseBackground';
 import Colors from '@/constants/Colors';
 import { refLabel, Verse } from '@/lib/bible';
 import { shareVerseImage } from '@/lib/shareImage';
@@ -52,7 +53,9 @@ export default function VerseFeed({ verses, initialIndex = 0, onEndReached, onVi
 }
 
 function VerseCard({ verse, height, badge }: { verse: Verse; height: number; badge?: string }) {
-  const c = Colors[useColorScheme()];
+  const scheme = useColorScheme();
+  const bg = useVerseBg(verse.ref);
+  const c = bg ? { ...Colors.dark, muted: '#D8D0C0' } : Colors[scheme]; // light text on top of a background image
   const { lang, marks, toggleMark } = useStore();
   const label = refLabel(verse.ref, lang);
   const share = () => {
@@ -61,7 +64,14 @@ function VerseCard({ verse, height, badge }: { verse: Verse; height: number; bad
   };
 
   return (
-    <View style={[styles.card, { height }]}>
+    <View style={{ height }}>
+      {bg && (
+        <>
+          <VerseBackground xml={bg} />
+          <View style={[StyleSheet.absoluteFill, styles.scrim]} />
+        </>
+      )}
+      <View style={[styles.card, { height }]}>
       {badge && <Text style={[styles.badge, { color: c.tint }]}>{badge}</Text>}
       <Text style={[styles.verse, { color: c.text }]} accessibilityRole="text">
         {verse.text}
@@ -73,6 +83,7 @@ function VerseCard({ verse, height, badge }: { verse: Verse; height: number; bad
         <Action kind="bookmark" icon={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }} on={marks.has(`bookmark:${verse.ref}`)}
           onPress={() => toggleMark('bookmark', verse.ref)} color={c} />
         <Action icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} onPress={share} color={c} />
+      </View>
       </View>
     </View>
   );
@@ -92,6 +103,7 @@ function Action({ kind, icon, on, onPress, color }: {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  scrim: { backgroundColor: 'rgba(0,0,0,0.5)' },
   card: { justifyContent: 'center', paddingHorizontal: 28, maxWidth: 680, width: '100%', alignSelf: 'center' },
   badge: { fontSize: 13, fontWeight: '700', letterSpacing: 1.5, textTransform: 'uppercase', marginBottom: 16 },
   verse: { fontSize: 26, lineHeight: 38, fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }) },

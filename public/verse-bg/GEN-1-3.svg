@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<radialGradient id="glow" cx="512" cy="440" r="320" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#FFFFFF"/>
+<stop offset="0.45" stop-color="#F2E8CF"/>
+<stop offset="1" stop-color="#C9A227"/>
+</radialGradient>
+</defs>
+<rect x="0" y="0" width="1024" height="1024" fill="url(#glow)"/>
+<path fill="#C9A227" fill-rule="evenodd" d="M0,0H1024V1024H0Z M512,262 C604,258 694,348 682,442 C670,536 598,612 508,606 C414,600 338,528 344,436 C350,346 424,266 512,262Z"/>
+<g fill="#F2E8CF">
+<polygon points="512,440 503,60 521,60"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(30 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(60 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(90 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(120 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(150 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(180 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(210 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(240 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(270 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(300 512 440)"/>
+<polygon points="512,440 503,60 521,60" transform="rotate(330 512 440)"/>
+</g>
+<circle cx="512" cy="440" r="120" fill="#FFFFFF"/>
+<path fill="#1F4E79" fill-rule="evenodd" d="M0,0H1024V1024H0Z M512,170 C642,188 792,302 772,452 C754,592 640,702 498,690 C358,680 248,578 256,438 C264,298 382,152 512,170Z"/>
+<path fill="#0B1D3A" fill-rule="evenodd" d="M0,0H1024V1024H0Z M522,68 C704,82 902,252 880,452 C860,642 700,804 508,792 C318,780 148,640 150,438 C152,238 332,56 522,68Z"/>
+<path fill="#000000" d="M0,850 C120,820 220,872 340,846 C460,820 560,872 680,842 C800,814 900,866 1024,838 V1024 H0Z"/>
+<g fill="#C9A227">
+<ellipse cx="512" cy="878" rx="130" ry="7"/>
+<ellipse cx="512" cy="912" rx="96" ry="6"/>
+<ellipse cx="512" cy="944" rx="64" ry="5"/>
+<ellipse cx="512" cy="974" rx="36" ry="4"/>
+</g>
+</svg>
