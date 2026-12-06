@@ -15,9 +15,11 @@ BIBLE = HERE.parents[1] / "assets/bibles/webc"
 MODEL = "claude-sonnet-5-5"  # Prompts sind kurz: Sonnet reicht, Opus wäre ~2x teurer
 
 # Stil und Negativ-Prompt liegen im Code, nicht beim Modell: so bleibt die Serie einheitlich.
-STYLE = ("painterly digital matte painting, cinematic soft lighting, muted rich colors, atmospheric haze, "
+STYLE = ("hand-painted gouache illustration, visible brush strokes and paper texture, simplified stylized shapes, "
+         "storybook art, soft glowing light, rich muted colors, not a photograph, "
          "vertical 9:16 composition, subject in the upper half, calm dark empty lower third, no text, no watermark")
-NEGATIVE = "text, letters, watermark, human faces, deformed, cartoon, oversaturated, bright lower third"
+NEGATIVE = ("photo, photograph, photorealistic, realistic, 3d render, hdr, lens flare, text, letters, watermark, "
+            "human faces, deformed, bright lower third")
 
 TEST = [("GEN", 1, 21), ("GEN", 2, 9), ("GEN", 9, 13), ("GEN", 11, 4), ("GEN", 15, 5),
         ("PSA", 23, 1), ("JOH", 3, 16), ("ISA", 40, 31),
