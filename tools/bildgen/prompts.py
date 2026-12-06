@@ -12,7 +12,7 @@ import re
 
 HERE = pathlib.Path(__file__).resolve().parent
 BIBLE = HERE.parents[1] / "assets/bibles/webc"
-MODEL = "claude-sonnet-5-5"  # Prompts sind kurz: Sonnet reicht, Opus wäre ~2x teurer
+MODEL = "claude-haiku-5-5"  # günstigstes Modell (~3 $ im Batch für alle Verse); bei schwachen Prompts "claude-sonnet-5-5"
 
 # Stil und Negativ-Prompt liegen im Code, nicht beim Modell: so bleibt die Serie einheitlich.
 STYLE = ("hand-painted gouache illustration, visible brush strokes and paper texture, simplified stylized shapes, "
