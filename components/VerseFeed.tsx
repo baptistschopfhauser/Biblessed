@@ -2,6 +2,7 @@ import { SymbolView, SymbolViewProps } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
+import ChapterArt from '@/components/ChapterArt';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { refLabel, Verse } from '@/lib/bible';
@@ -62,6 +63,7 @@ function VerseCard({ verse, height, badge }: { verse: Verse; height: number; bad
 
   return (
     <View style={[styles.card, { height }]}>
+      <ChapterArt book={verse.book} chapter={verse.chapter} />
       {badge && <Text style={[styles.badge, { color: c.tint }]}>{badge}</Text>}
       <Text style={[styles.verse, { color: c.text }]} accessibilityRole="text">
         {verse.text}
