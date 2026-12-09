@@ -1,6 +1,6 @@
 // One calm scene per chapter, shown on every verse card of that chapter. Format: "<sky> <motif>[@x][:n] ...".
 // Motifs are drawn by components/ChapterArt.tsx. No faces, no violence: God and Christ only as symbols (light, lamb, rainbow).
-// Test set: Genesis only. Chapters without an entry show no picture.
+// Test set: Genesis only. Chapters without an entry show no picture (the verse card keeps its normal look).
 export const CHAPTER_ART: Record<string, string> = {
   'GEN.1': 'light sun@250 moon@70 stars:6 sea',
   'GEN.2': 'day sun tree@70 tree@240 river',

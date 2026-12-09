@@ -6,6 +6,7 @@ import ChapterArt from '@/components/ChapterArt';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { refLabel, Verse } from '@/lib/bible';
+import { CHAPTER_ART } from '@/lib/chapterArt';
 import { shareVerseImage } from '@/lib/shareImage';
 import { MarkKind, useStore } from '@/lib/store';
 
@@ -53,7 +54,9 @@ export default function VerseFeed({ verses, initialIndex = 0, onEndReached, onVi
 }
 
 function VerseCard({ verse, height, badge }: { verse: Verse; height: number; badge?: string }) {
+  const art = `${verse.book}.${verse.chapter}` in CHAPTER_ART;
   const c = Colors[useColorScheme()];
+  const cc = art ? Colors.dark : c; // the picture is always dark, so light text on it
   const { lang, marks, toggleMark } = useStore();
   const label = refLabel(verse.ref, lang);
   const share = () => {
@@ -62,19 +65,21 @@ function VerseCard({ verse, height, badge }: { verse: Verse; height: number; bad
   };
 
   return (
-    <View style={[styles.card, { height }]}>
+    <View style={{ height, width: '100%' }}>
       <ChapterArt book={verse.book} chapter={verse.chapter} />
-      {badge && <Text style={[styles.badge, { color: c.tint }]}>{badge}</Text>}
-      <Text style={[styles.verse, { color: c.text }]} accessibilityRole="text">
-        {verse.text}
-      </Text>
-      <Text style={[styles.ref, { color: c.muted }]}>{label}</Text>
-      <View style={styles.actions}>
-        <Action kind="like" icon={{ ios: 'heart', android: 'favorite', web: 'favorite' }} on={marks.has(`like:${verse.ref}`)}
-          onPress={() => toggleMark('like', verse.ref)} color={c} />
-        <Action kind="bookmark" icon={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }} on={marks.has(`bookmark:${verse.ref}`)}
-          onPress={() => toggleMark('bookmark', verse.ref)} color={c} />
-        <Action icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} onPress={share} color={c} />
+      <View style={[styles.card, { height }]}>
+        {badge && <Text style={[styles.badge, { color: cc.tint }]}>{badge}</Text>}
+        <Text style={[styles.verse, { color: cc.text }]} accessibilityRole="text">
+          {verse.text}
+        </Text>
+        <Text style={[styles.ref, { color: art ? cc.tint : cc.muted }]}>{label}</Text>
+        <View style={styles.actions}>
+          <Action kind="like" icon={{ ios: 'heart', android: 'favorite', web: 'favorite' }} on={marks.has(`like:${verse.ref}`)}
+            onPress={() => toggleMark('like', verse.ref)} color={cc} />
+          <Action kind="bookmark" icon={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }} on={marks.has(`bookmark:${verse.ref}`)}
+            onPress={() => toggleMark('bookmark', verse.ref)} color={cc} />
+          <Action icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }} onPress={share} color={cc} />
+        </View>
       </View>
     </View>
   );
